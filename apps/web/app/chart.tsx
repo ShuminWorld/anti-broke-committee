@@ -83,6 +83,45 @@ export default function Chart({
           context.fill();
         }
       }
+      if (selected) {
+        const positionX = x(selected);
+        context.save();
+        context.strokeStyle = labelColor;
+        context.lineWidth = 1;
+        context.setLineDash([4, 4]);
+        context.beginPath();
+        context.moveTo(positionX, top);
+        context.lineTo(positionX, bottom);
+        if (selected.value !== null) {
+          const positionY = y(selected);
+          context.moveTo(left, positionY);
+          context.lineTo(right, positionY);
+        }
+        context.stroke();
+        context.setLineDash([]);
+        if (selected.value !== null) {
+          context.beginPath();
+          context.arc(positionX, y(selected), 5, 0, Math.PI * 2);
+          context.fillStyle = styles.backgroundColor;
+          context.fill();
+          context.strokeStyle = lineColor;
+          context.lineWidth = 2;
+          context.stroke();
+        }
+        const label = selected.observation_date + " · " +
+          (selected.value === null ? "결측" : selected.value + " %");
+        const labelWidth = context.measureText(label).width + 16;
+        const labelX = Math.max(left, Math.min(positionX - labelWidth / 2, right - labelWidth));
+        context.fillStyle = styles.backgroundColor;
+        context.fillRect(labelX, top, labelWidth, 24);
+        context.strokeStyle = gridColor;
+        context.lineWidth = 1;
+        context.strokeRect(labelX, top, labelWidth, 24);
+        context.fillStyle = labelColor;
+        context.textAlign = "left";
+        context.fillText(label, labelX + 8, top + 16);
+        context.restore();
+      }
       context.textAlign = "left";
       context.fillStyle = labelColor;
       context.fillText(rows[0].observation_date, left, height - 9);
@@ -97,7 +136,7 @@ export default function Chart({
     observer.observe(box);
     draw();
     return () => observer.disconnect();
-  }, [rows, frequency]);
+  }, [rows, frequency, selected]);
   function inspect(clientX: number) {
     const box = canvas.current?.getBoundingClientRect();
     if (!box || !rows.length) return;
@@ -125,6 +164,10 @@ export default function Chart({
           aria-label={`${title}, 단위 퍼센트. 관측값은 아래 표에서 확인할 수 있습니다.`}
           onPointerMove={(event) => inspect(event.clientX)}
           onPointerDown={(event) => inspect(event.clientX)}
+          onPointerLeave={(event) => {
+            if (event.pointerType === "mouse") setSelected(null);
+          }}
+          onPointerCancel={() => setSelected(null)}
         />
       ) : (
         <p className="empty">이 기간에 숫자 관측값이 없습니다.</p>
