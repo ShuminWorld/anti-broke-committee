@@ -1,13 +1,17 @@
 :root {
   color-scheme: light;
-  font-family: "DM Sans", system-ui, sans-serif;
-  color: #183e34;
-  background: #f4f5f0;
+  --paper-serif: "Baskervville", Georgia, "Noto Serif KR", "Batang", serif;
+  --chart-line: #a6462d;
+  --chart-grid: #d7d0c4;
+  --chart-label: #6c665c;
+  font-family: "DM Sans", "Noto Sans KR", system-ui, sans-serif;
+  color: #302e2a;
+  background: #f4f0e7;
   font-synthesis: none;
 }
 .metric-source {
   font-size: 9px;
-  color: #75816f;
+  color: #6c665c;
   line-height: 1.7;
   margin: 12px 0 0;
   overflow-wrap: anywhere;
@@ -35,7 +39,7 @@ button:disabled {
   cursor: default;
 }
 :focus-visible {
-  outline: 3px solid #a27630;
+  outline: 3px solid #a6462d;
   outline-offset: 3px;
 }
 main {
@@ -48,7 +52,7 @@ main {
   align-items: center;
   justify-content: space-between;
   padding: 27px 0;
-  border-bottom: 1px solid #d6ded5;
+  border-bottom: 3px double #302e2a;
   gap: 24px;
 }
 .brand {
@@ -56,8 +60,9 @@ main {
   align-items: center;
   gap: 13px;
   text-decoration: none;
-  font-size: 17px;
-  font-weight: 700;
+  font-family: var(--paper-serif);
+  font-size: 23px;
+  font-weight: 500;
   letter-spacing: -0.6px;
 }
 .brand small {
@@ -65,26 +70,8 @@ main {
   font-size: 10px;
   letter-spacing: 1.1px;
   text-transform: uppercase;
-  color: #66776d;
+  color: #6c665c;
   margin-top: 4px;
-}
-.monogram {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  background: #214e40;
-  color: #f7f8f1;
-  width: 43px;
-  height: 43px;
-  font-size: 15px;
-  letter-spacing: -1px;
-}
-.monogram span {
-  font-size: 11px;
-  position: absolute;
-  right: 3px;
-  top: 0;
 }
 .masthead nav {
   display: flex;
@@ -95,7 +82,7 @@ main {
   text-decoration: none;
 }
 .masthead nav a:hover {
-  color: #9a702f;
+  color: #a6462d;
 }
 .overview {
   padding: 56px 0 31px;
@@ -113,18 +100,19 @@ main {
   font-weight: 700;
   letter-spacing: 1.8px;
   margin: 0 0 12px;
-  color: #68796b;
+  color: #6c665c;
 }
 h1 {
+  font-family: var(--paper-serif);
   font-size: clamp(30px, 4vw, 46px);
-  font-weight: 600;
-  letter-spacing: -2px;
+  font-weight: 500;
+  letter-spacing: -1.2px;
   margin: 0;
   line-height: 1.25;
 }
 .intro {
   font-size: 13px;
-  color: #68776d;
+  color: #6c665c;
   margin: 14px 0 0;
 }
 .date-label {
@@ -135,24 +123,26 @@ h1 {
 .date-label small {
   display: block;
   font-size: 10px;
-  color: #778477;
+  color: #6c665c;
   letter-spacing: 0;
   margin-top: 6px;
 }
 .metrics {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0;
+  border-top: 1px solid #302e2a;
+  border-bottom: 1px solid #d7d0c4;
 }
 .metric {
-  background: #fff;
-  border: 1px solid #dde3d9;
-  padding: 25px 27px 18px;
-  box-shadow: 0 3px 12px #213e2910;
+  min-width: 0;
+  background: transparent;
+  padding: 25px 27px 18px 0;
 }
-.metric:first-child {
-  border-top: 3px solid #245c49;
-  padding-top: 23px;
+.metric + .metric {
+  border-left: 1px solid #d7d0c4;
+  padding-left: 27px;
+  padding-right: 0;
 }
 .metric-top,
 .metric-bottom {
@@ -161,7 +151,7 @@ h1 {
   justify-content: space-between;
   gap: 12px;
   font-size: 11px;
-  color: #6a796d;
+  color: #6c665c;
 }
 .metric h2 {
   font-size: 16px;
@@ -170,21 +160,22 @@ h1 {
   margin: 24px 0 10px;
 }
 .metric-value {
+  font-family: var(--paper-serif);
   font-size: 53px;
   line-height: 1.1;
   font-weight: 500;
-  letter-spacing: -2.3px;
+  letter-spacing: -1px;
   margin: 0 0 27px;
   font-variant-numeric: tabular-nums;
 }
 .metric-value span {
   font-size: 23px;
   margin-left: 9px;
-  color: #728272;
+  color: #6c665c;
   letter-spacing: 0;
 }
 .metric-bottom {
-  border-top: 1px solid #edf0e9;
+  border-top: 1px solid #f4f0e7;
   padding-top: 15px;
   font-size: 10px;
 }
@@ -192,38 +183,39 @@ h1 {
   display: inline-block;
   font-size: 10px;
   font-weight: 500;
-  border: 1px solid #d7e3d2;
-  background: #edf3e8;
-  color: #426246;
-  border-radius: 20px;
+  border: 1px solid #d7d0c4;
+  background: #f4f0e7;
+  color: #302e2a;
+  border-radius: 0;
   padding: 5px 9px;
   white-space: nowrap;
 }
 .status.stale {
-  background: #fff2d9;
-  border-color: #eadcbd;
-  color: #886325;
+  background: #f7ead4;
+  border-color: #d7d0c4;
+  color: #80551f;
 }
 .status.missing {
-  background: #f1f1ef;
-  border-color: #deded8;
-  color: #74766e;
+  background: #f4f0e7;
+  border-color: #d7d0c4;
+  color: #6c665c;
 }
 .scope-note {
   font-size: 10px;
-  color: #778171;
+  color: #6c665c;
   margin: 14px 0 0;
 }
 .explorer {
-  background: #fff;
-  border: 1px solid #dde3d9;
-  padding: 29px 30px;
+  background: transparent;
+  border-top: 3px double #302e2a;
+  padding: 29px 0;
   scroll-margin-top: 16px;
 }
 .compact {
   margin-bottom: 23px;
 }
 .compact h2 {
+  font-family: var(--paper-serif);
   font-size: 23px;
   font-weight: 500;
   margin: 0;
@@ -233,7 +225,7 @@ h1 {
   margin-bottom: 8px;
 }
 .quiet {
-  color: #7c877a;
+  color: #6c665c;
   font-size: 11px;
 }
 .filters {
@@ -241,12 +233,12 @@ h1 {
   grid-template-columns: 0.75fr 1.6fr 1fr 1fr;
   gap: 12px;
   padding: 20px;
-  background: #f6f7f2;
-  border: 1px solid #e7ebe0;
+  background: #f4f0e7;
+  border: 1px solid #d7d0c4;
 }
 .filters label {
   font-size: 10px;
-  color: #677566;
+  color: #6c665c;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -256,11 +248,11 @@ h1 {
 .filters select {
   width: 100%;
   min-width: 0;
-  border: 1px solid #d9dfd2;
+  border: 1px solid #d7d0c4;
   border-radius: 0;
-  background: #fff;
+  background: #fcfaf5;
   padding: 10px 9px;
-  color: #274b3c;
+  color: #302e2a;
   font-size: 12px;
   height: 39px;
 }
@@ -273,20 +265,20 @@ h1 {
 }
 .presets {
   display: flex;
-  border: 1px solid #dce2d6;
+  border: 1px solid #d7d0c4;
   padding: 3px;
-  background: #f8f9f4;
+  background: #f4f0e7;
 }
 .presets button {
   border: 0;
-  color: #74806e;
+  color: #6c665c;
   background: transparent;
   padding: 6px 15px;
   font-size: 11px;
 }
 .presets button.active {
-  background: #285843;
-  color: #fff;
+  background: #a6462d;
+  color: #fcfaf5;
 }
 .chart-heading {
   display: flex;
@@ -312,7 +304,7 @@ h1 {
 }
 .chart-heading p span {
   font-size: 10px;
-  color: #7b8776;
+  color: #6c665c;
 }
 .chart {
   margin-top: 14px;
@@ -326,7 +318,7 @@ h1 {
 }
 .chart-readout {
   font-size: 11px;
-  color: #667764;
+  color: #6c665c;
   height: 23px;
   margin: 4px 0 0;
   text-align: center;
@@ -335,16 +327,16 @@ h1 {
   justify-content: center;
 }
 .chart-readout strong {
-  color: #214e40;
+  color: #a6462d;
 }
 .chart-caption {
   font-size: 10px;
-  color: #7a8673;
+  color: #6c665c;
   margin: 6px 0 22px;
 }
 .data-table {
-  border-top: 1px solid #e5eadd;
-  border-bottom: 1px solid #e5eadd;
+  border-top: 1px solid #d7d0c4;
+  border-bottom: 1px solid #d7d0c4;
 }
 .data-table summary {
   cursor: pointer;
@@ -353,7 +345,7 @@ h1 {
 }
 .data-table summary span {
   font-size: 10px;
-  color: #788471;
+  color: #6c665c;
   margin-left: 10px;
 }
 .table-scroll {
@@ -369,14 +361,14 @@ table {
 th,
 td {
   text-align: left;
-  border-bottom: 1px solid #edf0e8;
+  border-bottom: 1px solid #f4f0e7;
   padding: 12px 12px;
 }
 th {
   font-size: 10px;
-  color: #6d7967;
+  color: #6c665c;
   font-weight: 500;
-  background: #f7f8f3;
+  background: #f4f0e7;
 }
 td:nth-child(2) {
   font-weight: 600;
@@ -388,14 +380,14 @@ td:nth-child(2) {
   justify-content: flex-end;
   padding: 13px 0;
   font-size: 10px;
-  color: #788471;
+  color: #6c665c;
 }
 .pagination button {
   background: white;
-  border: 1px solid #dce2d6;
+  border: 1px solid #d7d0c4;
   padding: 5px 10px;
   font-size: 10px;
-  color: #365b44;
+  color: #302e2a;
 }
 .provenance {
   display: grid;
@@ -417,7 +409,7 @@ td:nth-child(2) {
 }
 .provenance p:not(.eyebrow) {
   font-size: 10px;
-  color: #7b8674;
+  color: #6c665c;
   line-height: 1.7;
   margin-bottom: 0;
   overflow-wrap: anywhere;
@@ -429,12 +421,12 @@ td:nth-child(2) {
 .provenance dl > div {
   display: grid;
   grid-template-columns: 113px 1fr;
-  border-bottom: 1px solid #edf0e7;
+  border-bottom: 1px solid #f4f0e7;
   padding: 9px 0;
   gap: 10px;
 }
 .provenance dt {
-  color: #7b8774;
+  color: #6c665c;
 }
 .provenance dd {
   margin: 0;
@@ -442,22 +434,22 @@ td:nth-child(2) {
 }
 .quality-note {
   font-size: 10px;
-  color: #7c8674;
-  background: #f5f6ef;
+  color: #6c665c;
+  background: #f4f0e7;
   padding: 12px 15px;
   line-height: 1.7;
   margin: 21px 0 0;
 }
 .notice {
   padding: 22px;
-  background: #f3f6ee;
-  color: #526649;
+  background: #f4f0e7;
+  color: #302e2a;
   font-size: 13px;
   line-height: 1.7;
 }
 .notice.error {
-  background: #fff3e4;
-  color: #815e2e;
+  background: #f6e4d8;
+  color: #883c28;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -481,7 +473,7 @@ td:nth-child(2) {
   text-align: center;
   padding: 100px 12px;
   font-size: 13px;
-  color: #788471;
+  color: #6c665c;
 }
 footer {
   display: flex;
@@ -489,7 +481,7 @@ footer {
   align-items: center;
   padding: 25px 0 35px;
   font-size: 10px;
-  color: #73816d;
+  color: #6c665c;
   gap: 15px;
 }
 footer .quiet {
@@ -519,19 +511,14 @@ footer a {
     gap: 15px;
   }
   .brand {
-    font-size: 14px;
+    font-size: 19px;
     gap: 9px;
   }
   .brand small {
     font-size: 8px;
     letter-spacing: 0.6px;
   }
-  .monogram {
-    width: 36px;
-    height: 36px;
-    font-size: 13px;
-  }
-  .masthead nav {
+    .masthead nav {
     flex-direction: column;
     gap: 9px;
     font-size: 10px;
@@ -552,6 +539,7 @@ footer a {
     font-size: 8px;
   }
   h1 {
+  font-family: var(--paper-serif);
     font-size: 29px;
     letter-spacing: -1.4px;
   }
@@ -565,13 +553,14 @@ footer a {
     letter-spacing: 1.2px;
   }
   .metrics {
-    gap: 11px;
+    gap: 0;
   }
   .metric {
-    padding: 17px 14px 13px;
+    padding: 17px 14px 13px 0;
   }
-  .metric:first-child {
-    padding-top: 15px;
+  .metric + .metric {
+    padding-left: 14px;
+    padding-right: 0;
   }
   .metric-top {
     align-items: flex-start;
@@ -590,6 +579,7 @@ footer a {
     min-height: 36px;
   }
   .metric-value {
+  font-family: var(--paper-serif);
     font-size: 35px;
     letter-spacing: -1.4px;
     margin-bottom: 20px;
@@ -609,9 +599,10 @@ footer a {
     line-height: 1.8;
   }
   .explorer {
-    padding: 23px 16px;
+    padding: 23px 0;
   }
   .compact h2 {
+  font-family: var(--paper-serif);
     font-size: 21px;
   }
   .compact .quiet {

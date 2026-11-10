@@ -122,16 +122,13 @@ export default function Dashboard({ today }: { today: string }) {
     <main>
       <header className="masthead">
         <Link href="/" className="brand">
-          <span className="monogram">
-            ABC<span>↗</span>
-          </span>
           <span>
             파산방지위원회<small>Anti-Broke Committee</small>
           </span>
         </Link>
         <nav aria-label="주요 메뉴">
-          <a href="#overview">Overview</a>
-          <a href="#explorer">Market Explorer</a>
+          <a href="#overview">시장 개요</a>
+          <a href="#explorer">지표 탐색</a>
         </nav>
       </header>
       <section
@@ -142,7 +139,7 @@ export default function Dashboard({ today }: { today: string }) {
         <div className="section-heading">
           <div>
             <p className="eyebrow">GLOBAL MACRO · US / KR</p>
-            <h1 id="overview-title">시장을 읽는 기준.</h1>
+            <h1 id="overview-title">세계 경제를 읽는 시간</h1>
             <p className="intro">
               미국과 한국의 금리 흐름을 원천 데이터로 확인합니다.
             </p>

@@ -28,6 +28,10 @@ export default function Chart({
       const context = element.getContext("2d");
       if (!context || !rows.length) return;
       context.scale(scale, scale);
+      const styles = getComputedStyle(document.documentElement);
+      const lineColor = styles.getPropertyValue("--chart-line").trim();
+      const gridColor = styles.getPropertyValue("--chart-grid").trim();
+      const labelColor = styles.getPropertyValue("--chart-label").trim();
       const left = 44,
         right = width - 14,
         top = 18,
@@ -54,17 +58,17 @@ export default function Chart({
       for (let tick = 0; tick <= 4; tick++) {
         const value = low + ((high - low) * tick) / 4,
           position = bottom - (tick / 4) * (bottom - top);
-        context.strokeStyle = "#e3e8e1";
+        context.strokeStyle = gridColor;
         context.lineWidth = 1;
         context.beginPath();
         context.moveTo(left, position);
         context.lineTo(right, position);
         context.stroke();
-        context.fillStyle = "#62716a";
+        context.fillStyle = labelColor;
         context.fillText(value.toFixed(2), left - 9, position + 4);
       }
       for (const segment of chartSegments(rows, frequency)) {
-        context.strokeStyle = "#236451";
+        context.strokeStyle = lineColor;
         context.lineWidth = 2;
         context.beginPath();
         segment.forEach((row, index) => {
@@ -73,14 +77,14 @@ export default function Chart({
         });
         context.stroke();
         if (segment.length === 1) {
-          context.fillStyle = "#236451";
+          context.fillStyle = lineColor;
           context.beginPath();
           context.arc(x(segment[0]), y(segment[0]), 3, 0, Math.PI * 2);
           context.fill();
         }
       }
       context.textAlign = "left";
-      context.fillStyle = "#62716a";
+      context.fillStyle = labelColor;
       context.fillText(rows[0].observation_date, left, height - 9);
       context.textAlign = "right";
       context.fillText(
