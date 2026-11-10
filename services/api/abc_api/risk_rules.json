@@ -1,0 +1,39 @@
+[
+  {
+    "rule_id": "us-dff-level",
+    "version": "1",
+    "label": "미국 실효 연방기금금리 수준",
+    "kind": "single",
+    "domain": "rates",
+    "validation_status": "EXPERIMENTAL",
+    "parameters": {
+      "indicator_id": "DFF",
+      "metric": "level",
+      "persistence": 3,
+      "thresholds": {"WATCH": 4, "WARNING": 5, "CRITICAL": 6}
+    }
+  },
+  {
+    "rule_id": "kr-call-rise",
+    "version": "1",
+    "label": "한국 콜금리 연속 상승률",
+    "kind": "single",
+    "domain": "rates",
+    "validation_status": "EXPERIMENTAL",
+    "parameters": {
+      "indicator_id": "IRSTCI01KRM156N",
+      "metric": "pct_change",
+      "persistence": 2,
+      "thresholds": {"WATCH": 2, "WARNING": 5, "CRITICAL": 10}
+    }
+  },
+  {
+    "rule_id": "rates-confirmation",
+    "version": "1",
+    "label": "미국·한국 단기금리 동시 신호",
+    "kind": "composite",
+    "domain": "rates",
+    "validation_status": "EXPERIMENTAL",
+    "parameters": {"aggregation": "minimum", "components": ["us-dff-level", "kr-call-rise"]}
+  }
+]

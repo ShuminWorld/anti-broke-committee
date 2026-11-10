@@ -130,6 +130,7 @@ export default function Dashboard({ today }: { today: string }) {
           <a href="#overview">시장 개요</a>
           <a href="#explorer">지표 탐색</a>
           <Link href="/correlation">상관관계 분석</Link>
+          <Link href="/risks">위험 모니터</Link>
         </nav>
       </header>
       <section

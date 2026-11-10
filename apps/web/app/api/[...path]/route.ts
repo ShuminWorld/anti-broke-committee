@@ -34,7 +34,7 @@ export async function GET(request: Request, context: RouteContext) {
   const { path } = await context.params;
   const allowed =
     path.length === 2 && path[0] === "v1" &&
-    ["indicators", "overview"].includes(path[1]);
+    ["indicators", "overview", "risks"].includes(path[1]);
   const series =
     path.length === 3 && path[0] === "v1" && path[1] === "series" &&
     /^[A-Z0-9]+$/.test(path[2]);
@@ -46,12 +46,16 @@ export async function GET(request: Request, context: RouteContext) {
 
 export async function POST(request: Request, context: RouteContext) {
   const { path } = await context.params;
-  if (path.join("/") !== "v1/analysis/correlation") {
+  const allowed = path.length === 3 && path[0] === "v1" && (
+    (path[1] === "analysis" && path[2] === "correlation") ||
+    (path[1] === "risks" && path[2] === "evaluate")
+  );
+  if (!allowed) {
     return Response.json({ detail: "Unknown endpoint" }, { status: 404 });
   }
   const body = await request.text();
   if (new TextEncoder().encode(body).length > 4096) {
-    return Response.json({ detail: "Analysis request too large" }, { status: 413 });
+    return Response.json({ detail: "Request too large" }, { status: 413 });
   }
   return forward(request, path, body);
 }

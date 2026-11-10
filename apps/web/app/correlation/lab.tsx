@@ -149,6 +149,7 @@ export default function CorrelationLab({ today }: { today: string }) {
           <Link href="/correlation" aria-current="page">
             상관관계 분석
           </Link>
+          <Link href="/risks">위험 모니터</Link>
         </nav>
       </header>
       <section className="lab-intro" aria-labelledby="lab-title">

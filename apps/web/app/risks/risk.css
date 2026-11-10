@@ -1,0 +1,23 @@
+.risk-head .intro { max-width: none; }
+.risk-policy { margin: 26px 0 0; padding: 12px 0; border-block: 1px solid var(--chart-grid); font-size: 12px; color: var(--chart-label); line-height: 1.8; }
+.risk-policy strong { margin-right: 8px; color: var(--chart-line); }
+.risk-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+.risk-toolbar button { background: var(--chart-line); color: #fff; border: none; padding: 10px 16px; font-size: 12px; }
+.risk-rule { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 18px; border-top: 1px solid var(--chart-grid); padding: 18px 0; overflow-wrap: anywhere; }
+.risk-rule h3 { margin: 6px 0; font-family: var(--paper-serif); font-size: 19px; font-weight: 500; }
+.risk-rule p { margin: 0 0 8px; }
+.risk-verdict strong { display: block; font-family: var(--paper-serif); font-size: 21px; }
+.risk-verdict small { font: 10px system-ui,sans-serif; }
+.risk-verdict [data-grade="WARNING"], .risk-verdict [data-grade="CRITICAL"] { color: var(--chart-line); }
+.risk-verdict [data-grade="UNKNOWN"] { color: var(--chart-label); }
+.risk-verdict p, .risk-verdict details, .risk-event { font-size: 12px; line-height: 1.7; }
+.risk-verdict details { margin-top: 8px; }
+.risk-verdict ul { padding-inline-start: 18px; }
+.risk-event { border-top: 1px solid var(--chart-grid); padding: 14px 0; }
+.risk-event summary, .risk-verdict summary { cursor: pointer; }
+.risk-event small { color: var(--chart-label); margin-left: 14px; }
+@media (max-width: 600px) {
+  .risk-rule { grid-template-columns: 1fr; gap: 6px; }
+  .risk-toolbar button { flex-shrink: 0; }
+  .risk-event small { display: block; margin: 3px 0; }
+}
