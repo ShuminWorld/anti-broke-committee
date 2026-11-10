@@ -150,6 +150,7 @@ export default function CorrelationLab({ today }: { today: string }) {
             상관관계 분석
           </Link>
           <Link href="/risks">위험 모니터</Link>
+          <Link href="/validation">역사적 검증</Link>
         </nav>
       </header>
       <section className="lab-intro" aria-labelledby="lab-title">

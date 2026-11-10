@@ -73,12 +73,13 @@ export default function RiskMonitor() {
         <nav aria-label="주요 메뉴">
           <Link href="/">시장 개요</Link><Link href="/#explorer">지표 탐색</Link>
           <Link href="/correlation">상관관계 분석</Link><Link href="/risks" aria-current="page">위험 모니터</Link>
+          <Link href="/validation">역사적 검증</Link>
         </nav>
       </header>
       <section className="overview risk-head" aria-labelledby="risk-title">
         <h1 id="risk-title">위험 모니터</h1>
         <p className="intro">미국과 한국의 금리 조건을 평가하고 신호의 발생부터 해제까지 추적합니다.</p>
-        <p className="risk-policy"><strong>실험 규칙 · EXPERIMENTAL</strong> 역사적 검증 전 단계이며 긴급 알림은 발송하지 않습니다.</p>
+        <p className="risk-policy"><strong>실험 규칙 · EXPERIMENTAL</strong> 운영 알림에는 별도의 검증과 승인이 필요합니다. <Link href="/validation">과거 신호 검증하기</Link></p>
         <div className="risk-toolbar">
           <span className="quiet">최근 평가 · {report?.evaluated_at ? kst(report.evaluated_at) : "—"}</span>
           <button disabled={pending !== null} onClick={() => refresh(true)}>{pending === "evaluate" ? "평가 중…" : "현재 데이터 평가"}</button>

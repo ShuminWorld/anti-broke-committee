@@ -131,6 +131,7 @@ export default function Dashboard({ today }: { today: string }) {
           <a href="#explorer">지표 탐색</a>
           <Link href="/correlation">상관관계 분석</Link>
           <Link href="/risks">위험 모니터</Link>
+          <Link href="/validation">역사적 검증</Link>
         </nav>
       </header>
       <section

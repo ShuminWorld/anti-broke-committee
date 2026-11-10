@@ -34,11 +34,14 @@ export async function GET(request: Request, context: RouteContext) {
   const { path } = await context.params;
   const allowed =
     path.length === 2 && path[0] === "v1" &&
-    ["indicators", "overview", "risks"].includes(path[1]);
+    ["indicators", "overview", "risks", "backtests"].includes(path[1]);
   const series =
     path.length === 3 && path[0] === "v1" && path[1] === "series" &&
     /^[A-Z0-9]+$/.test(path[2]);
-  if (!allowed && !series) {
+  const savedBacktest =
+    path.length === 3 && path[0] === "v1" && path[1] === "backtests" &&
+    /^[1-9]\d{0,18}$/.test(path[2]);
+  if (!allowed && !series && !savedBacktest) {
     return Response.json({ detail: "Unknown endpoint" }, { status: 404 });
   }
   return forward(request, path);
@@ -46,7 +49,8 @@ export async function GET(request: Request, context: RouteContext) {
 
 export async function POST(request: Request, context: RouteContext) {
   const { path } = await context.params;
-  const allowed = path.length === 3 && path[0] === "v1" && (
+  const allowed = (path.length === 2 && path[0] === "v1" && path[1] === "backtests") ||
+    path.length === 3 && path[0] === "v1" && (
     (path[1] === "analysis" && path[2] === "correlation") ||
     (path[1] === "risks" && path[2] === "evaluate")
   );

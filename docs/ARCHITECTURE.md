@@ -35,3 +35,9 @@ Next.js /correlation의 명시적 실행 버튼만 분석 POST를 보낸다. 서
 웹의 /risks 화면은 GET /api/v1/risks로 마지막 저장 결과를 읽고 POST /api/v1/risks/evaluate로 현재 데이터를 평가한다. PostgreSQL의 평가 잠금으로 동시 쓰기를 직렬화한다. 평가 시점까지 공개되고 이용 가능한 수정본을 읽은 뒤 순수 규칙 엔진에 전달한다.
 
 규칙 정의와 버전은 risk_rules, 실행 시각은 risk_runs, 근거와 각 실행의 상태 변화는 risk_evaluations에 저장한다. risk_events는 규칙 버전별 사건의 시작·최근 확인·최고 등급·해제를 추적한다. 부분 고유 인덱스는 규칙 버전당 열린 사건을 하나로 제한한다. 규칙·평가·사건 갱신은 같은 트랜잭션으로 처리한다.
+
+## M5 역사적 검증
+
+웹 /validation은 POST /api/v1/backtests로 한 번의 검증을 실행한다. GET /api/v1/backtests는 이력 목록을, GET /api/v1/backtests/{run_id}는 당시 저장한 조건과 결과를 반환한다. 웹에서 페이지를 열거나 이력을 선택하면 저장된 결과만 읽는다.
+
+API는 Repeatable Read 트랜잭션에서 입력 수정본을 조회한다. 순수 계산 모듈 backtest_engine은 월말마다 필요한 자료를 선택해 M4 규칙을 호출하고 세 구간을 평가한다. backtest_runs에는 실행 시각, 알고리즘 버전, 규칙 정의, 파라미터, 신호·정답에 사용한 수정본 ID, 구간별 결과를 보관한다. 과거 검증 실행과 현재 운영 사건은 별도로 기록한다.
