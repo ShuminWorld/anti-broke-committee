@@ -4,6 +4,7 @@ import psycopg
 from fastapi import Depends, FastAPI, Response, status
 from pydantic import BaseModel
 
+from abc_api.analysis import router as analysis_router
 from abc_api.series import router
 
 app = FastAPI(title="파산방지위원회 (Anti-Broke Committee)", version="0.1.0")
@@ -37,3 +38,4 @@ def health(
 
 
 app.include_router(router)
+app.include_router(analysis_router)

@@ -4,6 +4,21 @@ ABC는 개인용 거시경제 모니터링 프로젝트다. M0에서는 한국�
 
 M1에서는 미국·한국 대표 지표의 수동 수집, 원본·수정 이력 저장 및 읽기 API를 제공한다. [공급원 조사](docs/DATA_SOURCES.md)와 [M1 수용 기준](docs/M1_PLAN.md)에 선택 근거를 기록했다.
 
+## M3 Correlation Lab
+
+[상관관계 분석](http://localhost:3000/correlation)에서 두 지표, 기간, 데이터 결합 방식과 변환을 선택한 뒤 분석 실행을 누른다. Pearson·Spearman, 월별 비교·산점도·이동 상관과 시차별 표본 수를 제공한다. 기존 차트처럼 커서로 관측값을 확인할 수 있다.
+
+기본값은 엄격한 월말 이용가능 자료 결합과 전월 차이다. 현재 M1의 최초 수집 시각으로 과거 월말 데이터를 재현할 수 없어 기본 분석은 판정 불가가 될 수 있다. 최신 수정본의 관측 월을 비교하려면 회고 분석을 명시적으로 선택한다. 계산된 상관관계는 인과관계나 미래 예측을 입증하지 않는다.
+
+업데이트 후 API 스키마를 적용한다.
+
+```bash
+docker compose up --build -d --wait
+docker compose exec api alembic upgrade head
+```
+
+[분석 방법과 시간 정합성](docs/M3_METHODS.md), [수용 기준](docs/M3_PLAN.md)와 [검증 결과](docs/M3_RESULTS.md)를 확인한다. 분석 실행은 analysis_runs에 파라미터·입력 수정본 ID·알고리즘 버전·결과를 저장한다.
+
 ## M2 대시보드와 모바일 접근
 
 웹 시작 주소에서 Overview와 Market Explorer를 제공한다. 미국·한국 지표와 날짜 범위를 선택해 차트 및 원본값을 조회한다. 같은 출처의 읽기 API 중계를 사용하므로 브라우저에서 별도의 API 호스트 설정이 필요하지 않다.
