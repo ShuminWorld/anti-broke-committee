@@ -2,6 +2,29 @@
 
 ABC는 개인용 거시경제 모니터링 프로젝트다. M0에서는 한국어 시작 화면, API·DB 연결 확인, 대기 상태의 worker를 실행할 수 있다.
 
+M1에서는 미국·한국 대표 지표의 수동 수집, 원본·수정 이력 저장 및 읽기 API를 제공한다. [공급원 조사](docs/DATA_SOURCES.md)와 [M1 수용 기준](docs/M1_PLAN.md)에 선택 근거를 기록했다.
+
+## M1 수집과 조회
+
+기동한 API 컨테이너에서 마이그레이션을 적용한 뒤 명시적으로 수집한다.
+
+```bash
+docker compose up --build -d --wait
+docker compose exec api alembic upgrade head
+docker compose exec api python -m abc_api.ingest all
+curl -fsS http://127.0.0.1:8000/api/v1/indicators
+curl -fsS 'http://127.0.0.1:8000/api/v1/series/DFF?start=2026-01-01&limit=100'
+curl -fsS 'http://127.0.0.1:8000/api/v1/series/IRSTCI01KRM156N?limit=100&offset=0'
+```
+
+대상 코드는 DFF(미국 일별 실효 연방기금금리)와 IRSTCI01KRM156N(한국 월별 콜·은행간 금리)이다. `all` 대신 코드 하나를 지정할 수 있다. 같은 입력을 다시 수집하면 변경된 관측값만 새 수정본으로 저장한다. 원본 응답과 실행은 매번 기록한다.
+
+읽기 API는 기간과 limit·offset으로 페이지를 나누고 금리 숫자를 문자열로 반환해 소수 정밀도를 보존한다. 품질 PROVISIONAL과 결측 MISSING, 신선도, 원천 출처 및 시각을 함께 확인한다. 발표 시각과 historical vintage를 확보하지 못한 값은 `point_in_time_verified=false`로 제공한다. 수집한 최신 수정본으로 엄격한 과거 시점 재현을 주장할 수 없다.
+
+신선도의 초기 허용 지연은 DFF 10일, 한국 월별 지표 100일로 선택한 개발 기본값이다. 공식 공급원의 SLA가 아니며 `services/api/abc_api/catalog.py`에서 관리한다. 최신성만으로 검증 완료 상태를 부여하지 않는다.
+
+M1의 네트워크 없는 PostgreSQL 통합 검증은 `sudo bash scripts/test-m1.sh`로 실행한다. 전용 DB에서 동시 수집, 중복 방지, 개정 이력, 저장 중 실패의 롤백, 입력·오류 응답 및 신선도 판정을 확인한다. 실제 공급원 접근은 위 수집 명령으로 별도 검증한다.
+
 ## WSL2에서 실행
 
 Ubuntu의 프로젝트 루트 `~/workspace/anti-broke-committee`에서 실행한다. Docker Engine, Compose v2, Buildx, OpenSSL이 필요하다. 현재 계정에 Docker 소켓 접근 권한이 없으면 Docker 명령 앞에 `sudo`를 붙인다.
