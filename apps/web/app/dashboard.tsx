@@ -132,6 +132,7 @@ export default function Dashboard({ today }: { today: string }) {
           <Link href="/correlation">상관관계 분석</Link>
           <Link href="/risks">위험 모니터</Link>
           <Link href="/validation">역사적 검증</Link>
+          <Link href="/reports">보고서</Link>
         </nav>
       </header>
       <section

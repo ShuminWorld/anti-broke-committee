@@ -79,7 +79,7 @@ export default function Validation({ today, lastMonthEnd }: { today: string; las
     <header className="masthead">
       <Link href="/" className="brand"><span>파산방지위원회<small>Anti-Broke Committee</small></span></Link>
       <nav aria-label="주요 메뉴"><Link href="/">시장 개요</Link><Link href="/#explorer">지표 탐색</Link>
-        <Link href="/correlation">상관관계 분석</Link><Link href="/risks">위험 모니터</Link><Link href="/validation" aria-current="page">역사적 검증</Link></nav>
+        <Link href="/correlation">상관관계 분석</Link><Link href="/risks">위험 모니터</Link><Link href="/validation" aria-current="page">역사적 검증</Link><Link href="/reports">보고서</Link></nav>
     </header>
     <section className="overview" aria-labelledby="validation-title">
       <h1 id="validation-title">역사적 검증</h1>

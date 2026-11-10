@@ -41,3 +41,9 @@ Next.js /correlation의 명시적 실행 버튼만 분석 POST를 보낸다. 서
 웹 /validation은 POST /api/v1/backtests로 한 번의 검증을 실행한다. GET /api/v1/backtests는 이력 목록을, GET /api/v1/backtests/{run_id}는 당시 저장한 조건과 결과를 반환한다. 웹에서 페이지를 열거나 이력을 선택하면 저장된 결과만 읽는다.
 
 API는 Repeatable Read 트랜잭션에서 입력 수정본을 조회한다. 순수 계산 모듈 backtest_engine은 월말마다 필요한 자료를 선택해 M4 규칙을 호출하고 세 구간을 평가한다. backtest_runs에는 실행 시각, 알고리즘 버전, 규칙 정의, 파라미터, 신호·정답에 사용한 수정본 ID, 구간별 결과를 보관한다. 과거 검증 실행과 현재 운영 사건은 별도로 기록한다.
+
+## M6 보고서와 발송
+
+reports는 생성 시점의 지표·위험 평가와 최근 분석 요약을 하나의 문서로 저장한다. 보고서용 위험 평가는 순수 엔진을 호출하며 실행 시점의 자료 품질을 반영한다. /reports 화면은 보관된 문서를 표시한다. CSV·XLSX·JSON과 PNG·PDF는 같은 보고서 행을 사용한다.
+
+worker가 KST 일일 예약과 Telegram 등록·발송을 실행한다. notification_deliveries는 날짜·사건·등급별 중복 방지와 다음 시도 시각을, notification_attempts는 개별 전송 결과를 기록한다. 전송 직전에 발송 중 상태를 먼저 저장하며 응답을 확정하지 못한 요청은 UNKNOWN으로 남긴다. API는 비밀값을 제외한 설정 상태와 발송 기록을 조회한다.

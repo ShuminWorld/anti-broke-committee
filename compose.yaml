@@ -21,6 +21,13 @@ services:
       PGDATABASE: ${POSTGRES_DB:-abc}
       PGUSER: ${POSTGRES_USER:-abc}
       PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      TELEGRAM_ENABLED: ${TELEGRAM_ENABLED:-false}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_ALLOWED_CHAT_ID: ${TELEGRAM_ALLOWED_CHAT_ID:-}
+      TELEGRAM_DAILY_TIME: ${TELEGRAM_DAILY_TIME:-07:30}
+      TELEGRAM_RISK_COOLDOWN_SECONDS: ${TELEGRAM_RISK_COOLDOWN_SECONDS:-3600}
+      TELEGRAM_RISK_MAX_AGE_SECONDS: ${TELEGRAM_RISK_MAX_AGE_SECONDS:-900}
+      ABC_DASHBOARD_URL: ${ABC_DASHBOARD_URL:-http://localhost:3000}
     depends_on:
       db:
         condition: service_healthy
@@ -43,7 +50,25 @@ services:
       timeout: 4s
       retries: 12
   worker:
-    build: ./services/worker
+    build: ./services/api
+    command: ["python", "-m", "abc_api.notification_worker"]
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: ${POSTGRES_DB:-abc}
+      PGUSER: ${POSTGRES_USER:-abc}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      TELEGRAM_ENABLED: ${TELEGRAM_ENABLED:-false}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_ALLOWED_CHAT_ID: ${TELEGRAM_ALLOWED_CHAT_ID:-}
+      TELEGRAM_DAILY_TIME: ${TELEGRAM_DAILY_TIME:-07:30}
+      TELEGRAM_RISK_COOLDOWN_SECONDS: ${TELEGRAM_RISK_COOLDOWN_SECONDS:-3600}
+      TELEGRAM_RISK_MAX_AGE_SECONDS: ${TELEGRAM_RISK_MAX_AGE_SECONDS:-900}
+      ABC_DASHBOARD_URL: ${ABC_DASHBOARD_URL:-http://localhost:3000}
+    depends_on:
+      db:
+        condition: service_healthy
+    stop_grace_period: 30s
 
 volumes:
   postgres-data:

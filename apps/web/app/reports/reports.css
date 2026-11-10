@@ -1,0 +1,26 @@
+.report-primary { background: var(--chart-line); color: white; border: 0; padding: 11px 18px; margin-top: 10px; }
+.report-result { font-size: 13px; }
+.report-downloads { display: flex; flex-wrap: wrap; gap: 10px 20px; margin: 20px 0; align-items: center; }
+.report-downloads a, .report-downloads button, .report-history button { color: var(--chart-line); text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; padding: 0; font-size: 12px; }
+.report-images { padding: 14px 0; border-block: 1px solid var(--chart-grid); }
+.report-images span { flex-basis: 100%; }
+.report-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 28px 0; }
+.report-metrics article { border-block: 1px solid var(--chart-grid); padding: 16px 0; }
+.report-metrics h3 { font-family: var(--paper-serif); font-size: 21px; font-weight: 500; }
+.report-metrics strong { font-family: var(--paper-serif); font-size: 34px; }
+.report-risks, .report-history, .report-deliveries { list-style: none; padding: 0; }
+.report-risks li, .report-history li { display: grid; grid-template-columns: 2fr 1fr auto; gap: 16px; border-bottom: 1px solid var(--chart-grid); padding: 12px 0; align-items: center; font-size: 13px; }
+.report-risks small, .report-history small, .report-deliveries small { color: var(--chart-label); }
+.report-deliveries li { padding: 12px 0; border-bottom: 1px solid var(--chart-grid); font-size: 13px; }
+.report-deliveries small { display: block; margin-top: 5px; }
+.report-history button { text-align: left; }
+.report-details { padding-top: 16px; }
+.report-details summary { cursor: pointer; }
+.report-details dl > div { border-bottom: 1px solid var(--chart-grid); padding: 10px 0; }
+.report-details dt { color: var(--chart-label); margin-bottom: 5px; }
+.report-details dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+@media (max-width: 600px) {
+  .report-metrics { grid-template-columns: 1fr; gap: 12px; }
+  .report-risks li, .report-history li { grid-template-columns: 1fr auto; gap: 6px; }
+  .report-risks small, .report-history small { grid-column: 1 / -1; }
+}

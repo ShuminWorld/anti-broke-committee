@@ -4,6 +4,12 @@ ABC는 개인용 거시경제 모니터링 프로젝트다. M0에서는 한국�
 
 M1에서는 미국·한국 대표 지표의 수동 수집, 원본·수정 이력 저장 및 읽기 API를 제공한다. [공급원 조사](docs/DATA_SOURCES.md)와 [M1 수용 기준](docs/M1_PLAN.md)에 선택 근거를 기록했다.
 
+## M6 보고서와 Telegram
+
+[보고서](http://localhost:3000/reports)에서 현재 자료로 보고서를 만들고 저장된 이력을 조회한다. CSV·XLSX·JSON으로 내려받거나 이미지·PDF를 준비해 PNG 페이지와 다중 페이지 PDF를 저장할 수 있다. 데이터 기준 시각, 출처와 품질, 최근 분석 실행 정보가 포함된다.
+
+Telegram 설정과 검증 범위는 [M6 보고서 안내](docs/M6_REPORTS.md)를 따른다. 업데이트 후 `docker compose up --build -d --wait`와 `docker compose exec api alembic upgrade head`로 서비스와 DB 스키마를 적용한다.
+
 ## M5 역사적 검증
 
 [역사적 검증](http://localhost:3000/validation)에서 위험 규칙과 기간을 선택해 백테스트를 실행한다. 각 월말 신호와 다음 3개월의 한국 금리 급등 사건을 대조하고, 시간순 세 구간별 적중·오경보·미탐과 기준 예측을 비교한다. 실행한 조건과 결과는 이력에서 다시 열 수 있다.
