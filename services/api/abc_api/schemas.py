@@ -42,6 +42,17 @@ class Observation(BaseModel):
     revision_id: int
 
 
+class OverviewItem(BaseModel):
+    indicator: Indicator
+    latest: Observation | None
+    freshness: Literal["MISSING", "STALE", "CURRENT"]
+
+
+class Overview(BaseModel):
+    items: list[OverviewItem]
+    total: int
+
+
 class QualitySummary(BaseModel):
     available_start: date | None
     available_end: date | None

@@ -3,7 +3,7 @@
 import asyncio
 import os
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
+from datetime import date, timedelta
 from unittest.mock import patch
 
 import httpx
@@ -31,6 +31,14 @@ def get(url):
             return await client.get(url)
 
     return asyncio.run(request())
+
+
+@pytest.fixture(autouse=True)
+def clean_database():
+    with psycopg.connect() as conn:
+        conn.execute(
+            "TRUNCATE observations, source_fetch_runs, indicators RESTART IDENTITY CASCADE"
+        )
 
 
 def test_atomic_revision_idempotency_and_concurrency():
@@ -72,7 +80,7 @@ def test_atomic_revision_idempotency_and_concurrency():
     assert data["items"][0]["available_at"] == data["items"][0]["retrieved_at"]
     assert data["items"][0]["release_at"] is None
     assert not data["point_in_time_verified"]
-    assert data["freshness"] == "STALE"
+    assert data["freshness"] == "MISSING"
     assert data["has_more"]
     assert get("/api/v1/series/DFF?limit=0").status_code == 422
     assert get("/api/v1/series/DFF?start=2020-01-01&end=2000-01-01").status_code == 422
@@ -90,17 +98,57 @@ def test_database_unavailable_does_not_leak_details():
 
 
 def test_latest_missing_revision_ignores_superseded_value():
+    ingest("DFF", lambda _: "observation_date,DFF\n2000-01-01,4.00\n")
     today = date.today().isoformat()
     ingest("DFF", lambda _: f"observation_date,DFF\n{today},4.00\n")
     assert get("/api/v1/series/DFF").json()["freshness"] == "CURRENT"
     ingest("DFF", lambda _: f"observation_date,DFF\n{today},.\n")
     result = get("/api/v1/series/DFF").json()
-    assert result["freshness"] == "STALE"
+    assert result["freshness"] == "MISSING"
     assert result["latest_observation_date"] == "2000-01-01"
+    overview = get("/api/v1/overview").json()
+    dff = next(item for item in overview["items"] if item["indicator"]["id"] == "DFF")
+    assert dff["latest"]["observation_date"] == today
+    assert dff["latest"]["value"] is None
+    assert dff["latest"]["quality"] == "MISSING"
+    assert dff["freshness"] == "MISSING"
+
+
+def test_latest_missing_is_missing_with_recent_numeric_history():
+    today = date.today()
+    yesterday = today - timedelta(days=1)
+    payload = f"observation_date,DFF\n{yesterday},4.00\n{today},.\n"
+    ingest("DFF", lambda _: payload)
+    result = get("/api/v1/series/DFF").json()
+    assert result["freshness"] == "MISSING"
+    # This established field reports the last numeric observation.
+    assert result["latest_observation_date"] == yesterday.isoformat()
+    overview = get("/api/v1/overview").json()
+    dff = next(item for item in overview["items"] if item["indicator"]["id"] == "DFF")
+    assert dff["freshness"] == result["freshness"]
+    assert dff["latest"]["observation_date"] == today.isoformat()
+    assert dff["latest"]["value"] is None
 
 
 def test_omitted_interior_date_is_rejected():
+    ingest("DFF", lambda _: "observation_date,DFF\n2000-01-01,4.00\n2000-01-02,.\n")
     before = count("observations")
     with pytest.raises(ValueError, match="omitted"):
         ingest("DFF", lambda _: "observation_date,DFF\n2000-01-01,4.00\n2000-01-03,5\n")
     assert count("observations") == before
+
+
+def test_overview_latest_revisions_and_explicit_empty():
+    empty = get("/api/v1/overview").json()
+    assert empty["total"] == 2
+    assert all(item["latest"] is None for item in empty["items"])
+    ingest("DFF", lambda _: "observation_date,DFF\n2000-01-01,3.99\n2000-01-02,4.00\n")
+    ingest("DFF", lambda _: "observation_date,DFF\n2000-01-01,3.99\n2000-01-02,4.10\n")
+    data = get("/api/v1/overview").json()
+    dff = next(item for item in data["items"] if item["indicator"]["id"] == "DFF")
+    assert dff["latest"]["value"] == "4.10"
+    assert dff["latest"]["observation_date"] == "2000-01-02"
+    assert dff["freshness"] == "STALE"
+    kr = next(item for item in data["items"] if item["indicator"]["country"] == "KR")
+    assert kr["latest"] is None
+    assert kr["freshness"] == "MISSING"

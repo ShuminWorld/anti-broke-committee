@@ -8,7 +8,7 @@ from fastapi import APIRouter, HTTPException, Query
 from psycopg.rows import dict_row
 
 from abc_api.catalog import CATALOG
-from abc_api.schemas import Indicators, Series
+from abc_api.schemas import Indicators, Overview, Series
 
 router = APIRouter(prefix="/api/v1")
 
@@ -16,6 +16,41 @@ router = APIRouter(prefix="/api/v1")
 @router.get("/indicators", response_model=Indicators)
 def indicators():
     return {"items": list(CATALOG.values()), "total": len(CATALOG)}
+
+
+@router.get("/overview", response_model=Overview)
+def overview():
+    today = datetime.now(timezone.utc).date()
+    try:
+        with psycopg.connect(
+            row_factory=dict_row, connect_timeout=3, options="-c statement_timeout=5000"
+        ) as conn:
+            rows = conn.execute(
+                """SELECT DISTINCT ON (indicator_id) indicator_id,
+                   observation_date,value,quality,release_at,retrieved_at,available_at,
+                   point_in_time_verified,fetch_run_id,id AS revision_id
+                   FROM observations
+                   ORDER BY indicator_id,observation_date DESC,id DESC"""
+            ).fetchall()
+    except psycopg.Error:
+        raise HTTPException(503, "Data store unavailable") from None
+    latest = {row.pop("indicator_id"): row for row in rows}
+    items = []
+    for indicator_id, indicator in CATALOG.items():
+        observation = latest.get(indicator_id)
+        freshness = "MISSING"
+        if observation is not None and observation["value"] is not None:
+            observation["value"] = str(observation["value"])
+            freshness = (
+                "STALE"
+                if (today - observation["observation_date"]).days
+                > indicator["stale_after_days"]
+                else "CURRENT"
+            )
+        items.append(
+            {"indicator": indicator, "latest": observation, "freshness": freshness}
+        )
+    return {"items": items, "total": len(items)}
 
 
 @router.get("/series/{indicator_id}", response_model=Series)
@@ -50,6 +85,8 @@ def series(
                    FROM observations WHERE indicator_id=%s ORDER BY observation_date,id DESC
                    ) SELECT min(observation_date) AS first, max(observation_date) AS last,
                    max(observation_date) FILTER (WHERE value IS NOT NULL) AS latest,
+                   (array_agg(value IS NULL ORDER BY observation_date DESC))[1]
+                   AS latest_missing,
                    count(*) AS count, count(*) FILTER (WHERE quality='MISSING') AS missing
                    FROM current""",
                 (indicator_id,),
@@ -62,7 +99,7 @@ def series(
             row["value"] = str(row["value"])
     freshness = (
         "MISSING"
-        if latest is None
+        if latest is None or summary["latest_missing"]
         else (
             "STALE"
             if (today - latest).days > CATALOG[indicator_id]["stale_after_days"]
