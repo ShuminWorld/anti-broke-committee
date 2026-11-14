@@ -23,7 +23,16 @@ def run_fixture(series):
     ingest(series, lambda _: f"observation_date,{series}\n2020-01-01,1.25\n")
 
 
-@pytest.mark.parametrize(("series", "hours"), [("DFF", 24), ("IRSTCI01KRM156N", 72)])
+@pytest.mark.parametrize(
+    ("series", "hours"),
+    [
+        ("DFF", 24),
+        ("IRSTCI01KRM156N", 72),
+        ("IRSTCI01JPM156N", 72),
+        ("IR3TIB01CNM156N", 72),
+        ("ECBDFR", 24),
+    ],
+)
 def test_periodic_catch_up_and_operator_rerun(series, hours):
     assert collect(series, run=run_fixture) == "SUCCEEDED"
     assert collect(series, run=run_fixture) == "NOT_DUE"

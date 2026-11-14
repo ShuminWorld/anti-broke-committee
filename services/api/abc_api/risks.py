@@ -9,7 +9,6 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel
 
-from abc_api.catalog import CATALOG
 from abc_api.job_history import record_job_failures
 from abc_api.risk_engine import RULES, evaluate_rules
 
@@ -148,6 +147,9 @@ def update_event(conn, evaluation, now):
 
 
 def observe(conn, now):
+    codes = [
+        rule["parameters"]["indicator_id"] for rule in RULES if rule["kind"] == "single"
+    ]
     rows = conn.execute(
         """SELECT DISTINCT ON (indicator_id,observation_date)
            indicator_id,id,observation_date,value,quality,available_at,release_at,
@@ -155,9 +157,9 @@ def observe(conn, now):
            WHERE indicator_id=ANY(%s) AND observation_date<=%s
            AND available_at<=%s AND (release_at IS NULL OR release_at<=%s)
            ORDER BY indicator_id,observation_date,available_at DESC,id DESC""",
-        (list(CATALOG), now.date(), now, now),
+        (codes, now.date(), now, now),
     )
-    observations = {code: [] for code in CATALOG}
+    observations = {code: [] for code in codes}
     for row in rows:
         observations[row["indicator_id"]].append(row)
     return observations

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { kst } from "../data";
+import { kst, names } from "../data";
 import { grades, qualities, type Grade } from "../risks/data";
 import { deliveryLabels, type Notifications, type Report, type ReportSummary } from "./data";
 import { renderReport } from "./export";
@@ -122,13 +122,13 @@ export default function Reports() {
         <span className="quiet">전체 {files.pngs.length}쪽 · PDF는 이미지 기반 문서입니다.</span>
       </div>}
       <div className="report-metrics">{report.snapshot.overview.items.map(item => <article key={item.indicator.id}>
-        <p className="quiet">{item.indicator.country} · {item.indicator.id}</p><h3>{item.indicator.name}</h3>
+        <p className="quiet">{item.indicator.country} · {item.indicator.id}</p><h3>{names[item.indicator.id] ?? item.indicator.name}</h3>
         <strong>{item.latest?.value ?? "—"} {item.indicator.unit === "percent" ? "%" : item.indicator.unit}</strong>
         <p>{item.latest?.observation_date ?? "관측값 없음"} · {qualities[item.quality] ?? item.quality}</p>
         <p>직전 관측 대비 {item.change === null ? "산출 불가" : item.change + (item.indicator.unit === "percent" ? "%p" : "")}</p>
         <a href={item.indicator.source_url} target="_blank" rel="noreferrer">원천 자료 ↗</a>
       </article>)}</div>
-      <h3>위험 규칙</h3>
+      <h3>한·미 위험 규칙</h3>
       <ul className="report-risks">{report.snapshot.risks.evaluations.map(rule => <li key={rule.rule_id}><span>{rule.label}</span><strong>{grades[rule.status as Grade] ?? rule.status}</strong><small>{qualities[rule.quality] ?? rule.quality}</small></li>)}</ul>
       <details className="report-details"><summary>보고서 전체 내용과 출처</summary>
         <dl>{report.rows.map((row, index) => <div key={index}><dt>{row.section} · {row.label}</dt><dd>{row.value}</dd></div>)}</dl>

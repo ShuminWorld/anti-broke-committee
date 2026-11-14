@@ -109,4 +109,11 @@ def test_operations_integrates_failure_recovery_and_stale_observation(tmp_path):
         and jobs["analysis"]["error_code"] == "EXECUTION_FAILED"
     )
     assert jobs["telegram"]["status"] == "UNKNOWN"
-    assert [i["freshness"] for i in data["indicators"]] == ["STALE", "MISSING"]
+    freshness = {i["id"]: i["freshness"] for i in data["indicators"]}
+    assert freshness == {
+        "DFF": "STALE",
+        "IRSTCI01KRM156N": "MISSING",
+        "IRSTCI01JPM156N": "MISSING",
+        "IR3TIB01CNM156N": "MISSING",
+        "ECBDFR": "MISSING",
+    }

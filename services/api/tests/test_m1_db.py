@@ -85,7 +85,7 @@ def test_atomic_revision_idempotency_and_concurrency():
     assert get("/api/v1/series/DFF?limit=0").status_code == 422
     assert get("/api/v1/series/DFF?start=2020-01-01&end=2000-01-01").status_code == 422
     assert get("/api/v1/series/unknown").status_code == 404
-    assert get("/api/v1/indicators").json()["total"] == 2
+    assert get("/api/v1/indicators").json()["total"] == 5
 
 
 def test_database_unavailable_does_not_leak_details():
@@ -140,7 +140,7 @@ def test_omitted_interior_date_is_rejected():
 
 def test_overview_latest_revisions_and_explicit_empty():
     empty = get("/api/v1/overview").json()
-    assert empty["total"] == 2
+    assert empty["total"] == 5
     assert all(item["latest"] is None for item in empty["items"])
     ingest("DFF", lambda _: "observation_date,DFF\n2000-01-01,3.99\n2000-01-02,4.00\n")
     ingest("DFF", lambda _: "observation_date,DFF\n2000-01-01,3.99\n2000-01-02,4.10\n")

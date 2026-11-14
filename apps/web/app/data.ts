@@ -31,7 +31,14 @@ export type SeriesPage = {
 export const names: Record<string, string> = {
   DFF: "미국 실효 연방기금금리",
   IRSTCI01KRM156N: "한국 콜·은행간 금리",
+  IRSTCI01JPM156N: "일본 콜·은행간 금리",
+  IR3TIB01CNM156N: "중국 3개월 은행간 금리",
+  ECBDFR: "유로존 ECB 예금금리",
 };
+export const countries: Record<string, string> = {
+  US: "미국", KR: "한국", JP: "일본", CN: "중국", EA: "유로존",
+};
+export const frequencies = { daily: "일별", monthly: "월별" };
 export function presetStart(years: number | null, today: string): string {
   if (years === null) return "2000-01-01";
   const date = new Date(today + "T00:00:00Z");

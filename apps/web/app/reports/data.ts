@@ -8,7 +8,7 @@ export type Report = ReportSummary & {
   rows: ReportRow[];
   snapshot: {
     overview: { items: {
-      indicator: { id: string; name: string; country: string; unit: string; source_url: string };
+      indicator: { id: string; name: string; country: string; unit: string; frequency: string; source: string; source_url: string };
       latest: { observation_date: string; value: string | null } | null;
       change: string | null; quality: string; freshness: string;
     }[] };

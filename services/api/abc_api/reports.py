@@ -18,7 +18,7 @@ from abc_api.risk_engine import evaluate_rules
 from abc_api.statistics_engine import ALLOWED_QUALITY, shift_month
 
 router = APIRouter(prefix="/api/v1/reports")
-ALGORITHM_VERSION = "m6-daily-v1"
+ALGORITHM_VERSION = "m8-daily-v2"
 
 
 class ReportRequest(BaseModel):

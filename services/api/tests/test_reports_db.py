@@ -81,6 +81,38 @@ def test_report_does_not_fall_back_from_missing_or_change_after_new_revision():
         assert conn.execute("SELECT count(*) FROM risk_runs").fetchone()[0] == 0
 
 
+def test_five_economies_have_distinct_snapshot_evidence_and_exports():
+    series = {
+        "US": "DFF",
+        "KR": "IRSTCI01KRM156N",
+        "JP": "IRSTCI01JPM156N",
+        "CN": "IR3TIB01CNM156N",
+        "EA": "ECBDFR",
+    }
+    for index, code in enumerate(series.values(), 1):
+        ingest(code, lambda s, v=index: f"observation_date,{s}\n2020-01-01,{v}.25")
+    report = create()
+    items = report["snapshot"]["overview"]["items"]
+    assert len(items) == len(series)
+    for item in items:
+        indicator = item["indicator"]
+        assert indicator["id"] == series[indicator["country"]]
+        assert item["latest"]["value"] and item["latest"]["fetch_run_id"]
+        assert indicator["source_url"]
+    for extension in ("csv", "xlsx"):
+        response = call("GET", URL + f"/{report['report_id']}/export/{extension}")
+        assert response.status_code == 200
+        if extension == "xlsx":
+            import io
+            import zipfile
+
+            with zipfile.ZipFile(io.BytesIO(response.content)) as workbook:
+                text = workbook.read("xl/worksheets/sheet1.xml").decode()
+        else:
+            text = response.text
+        assert all(code in text for code in series.values())
+
+
 def test_latest_analysis_and_backtest_ids_metadata_are_frozen_in_report():
     with psycopg.connect() as conn:
         conn.execute("""INSERT INTO analysis_runs

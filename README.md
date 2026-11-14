@@ -1,6 +1,14 @@
 # 파산방지위원회 / Anti-Broke Committee
 
-ABC는 개인용 거시경제 모니터링 프로젝트다. M0에서는 한국어 시작 화면, API·DB 연결 확인, 대기 상태의 worker를 실행할 수 있다.
+ABC는 개인용 거시경제 모니터링 프로젝트다. [대시보드](http://localhost:3000)에서 미국·한국·일본·중국·유로존의 대표 금리와 관측일을 조회한다.
+
+## M8 다섯 경제권과 시범 운영
+
+일본 콜·은행간 금리, 중국 3개월 은행간 금리, 유로존 ECB 예금금리를 추가했다. 경제권별로 금리의 만기, 결정 방식, 관측 주기가 다르므로 차트와 브리핑에서 지표 정의·출처·최신성을 함께 확인한다. 위험 규칙과 역사적 사건 검증은 미국·한국 범위로 표시한다. [지표 선정과 원천 자료](docs/M8_SOURCES.md)
+
+worker가 새 지표를 자동 수집한다. 즉시 재수집하려면 호스트에서 `bash scripts/run-job.sh collect:<지표코드>`를 실행한다. 로컬 설치에서 `python3 scripts/test-m8-live.py`는 실제 지표로 회고 분석과 보고서를 한 건씩 저장하고, CSV·XLSX·JSON 및 공유용 포스터를 검사한다.
+
+시범 운영 결과는 `docker compose exec -T api python - < scripts/pilot-status.py`로 조회한다. [시범 운영 기간과 평가 방법](docs/M8_PILOT.md)
 
 M1에서는 미국·한국 대표 지표의 수동 수집, 원본·수정 이력 저장 및 읽기 API를 제공한다. [공급원 조사](docs/DATA_SOURCES.md)와 [M1 수용 기준](docs/M1_PLAN.md)에 선택 근거를 기록했다.
 

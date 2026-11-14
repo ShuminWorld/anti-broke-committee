@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Chart from "./chart";
 import {
+  countries,
+  frequencies,
   kst,
   loadSeries,
   names,
@@ -29,7 +31,6 @@ const fresh: Record<string, string> = {
   STALE: "갱신 지연",
   MISSING: "데이터 없음",
 };
-const countries: Record<string, string> = { US: "미국", KR: "한국" };
 const periods: [number | null, string][] = [
   [1, "1년"],
   [5, "5년"],
@@ -105,14 +106,14 @@ export default function Dashboard({ today }: { today: string }) {
     return () => controller.abort();
   }, [code, start, end, key, invalid]);
   function chooseCountry(value: string) {
+    const indicator = catalog.find((item) => item.country === value);
+    if (!indicator) return;
     setCountry(value);
-    setCode(
-      catalog.find((indicator) => indicator.country === value)?.id ||
-        (value === "US" ? "DFF" : "IRSTCI01KRM156N"),
-    );
+    setCode(indicator.id);
     setTablePage(0);
   }
-  const selected = catalog.find((indicator) => indicator.id === code);
+  const selected = catalog.find((indicator) => indicator.id === code) ?? data?.indicator;
+  const availableCountries = new Set(catalog.map((item) => item.country));
   const rows = data?.items || [];
   const last = rows.filter((row) => row.value !== null).at(-1);
   const recent = [...rows].reverse();
@@ -142,10 +143,10 @@ export default function Dashboard({ today }: { today: string }) {
       >
         <div className="section-heading">
           <div>
-            <p className="eyebrow">GLOBAL MACRO · US / KR</p>
+            <p className="eyebrow">GLOBAL MACRO</p>
             <h1 id="overview-title">세계 경제를 읽는 시간</h1>
             <p className="intro">
-              미국과 한국의 금리 흐름을 원천 데이터로 확인합니다.
+              미국·한국·일본·중국·유로존의 단기금리와 관측일을 확인합니다.
             </p>
           </div>
           <span className="date-label">
@@ -168,8 +169,8 @@ export default function Dashboard({ today }: { today: string }) {
               <article className="metric" key={item.indicator.id}>
                 <div className="metric-top">
                   <span>
-                    {countries[item.indicator.country]} ·{" "}
-                    {item.indicator.frequency === "daily" ? "일별" : "월별"}
+                    {countries[item.indicator.country] ?? item.indicator.country} ·{" "}
+                    {frequencies[item.indicator.frequency]}
                   </span>
                   <span className={`status ${item.freshness.toLowerCase()}`}>
                     {fresh[item.freshness] || item.freshness}
@@ -220,14 +221,15 @@ export default function Dashboard({ today }: { today: string }) {
         </div>
         <div className="filters">
           <label>
-            국가
+            국가·경제권
             <select
               aria-label="국가"
               value={country}
               onChange={(event) => chooseCountry(event.target.value)}
             >
-              <option value="US">미국</option>
-              <option value="KR">한국</option>
+              {Array.from(availableCountries.size ? availableCountries : [country]).map(value =>
+                <option key={value} value={value}>{countries[value] ?? value}</option>
+              )}
             </select>
           </label>
           <label className="indicator-filter">
@@ -407,25 +409,21 @@ export default function Dashboard({ today }: { today: string }) {
           <div>
             <p className="eyebrow">SOURCE & QUALITY</p>
             <h3>숫자 뒤의 출처</h3>
-            <a
-              href={
-                selected?.source_url ||
-                `https://fred.stlouisfed.org/series/${code}`
-              }
+            {selected && <a
+              href={selected.source_url}
               target="_blank"
               rel="noreferrer"
             >
-              {selected?.institution ||
-                (country === "US" ? "Federal Reserve Board" : "OECD")}{" "}
+              {selected.institution}{" "}
               ↗
-            </a>
-            <p>{selected?.citation || "FRED에서 제공하는 원천 기관 시계열"}</p>
+            </a>}
+            <p>{selected?.citation || "지표 정보를 불러온 뒤 출처를 표시합니다."}</p>
           </div>
           <dl>
             <div>
               <dt>주기 / 단위</dt>
               <dd>
-                {country === "US" ? "일별" : "월별"} / 퍼센트 · 계절조정 없음
+                {selected ? `${frequencies[selected.frequency]} / ${selected.unit === "percent" ? "퍼센트" : selected.unit}` : "조회 후 표시"}
               </dd>
             </div>
             <div>

@@ -27,8 +27,6 @@ export interface Operations {
 }
 
 export const jobNames: Record<string, string> = {
-  "collect:DFF": "미국 금리 수집",
-  "collect:IRSTCI01KRM156N": "한국 금리 수집",
   analysis: "상관관계 분석", risk: "위험 평가", backtest: "역사적 검증",
   report: "보고서 생성", telegram: "텔레그램 발송",
 };

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { kst } from "../data";
+import { kst, names } from "../data";
 import { jobNames, loadOperations, states } from "./data";
 import "./operations.css";
 
@@ -32,7 +32,7 @@ export default async function OperationsPage() {
       <section className="ops-group">
         <h2>데이터 지연</h2>
         <div className="ops-metrics">{data.indicators.map(item => <article key={item.id}>
-          <div className="ops-pair"><h3>{jobNames["collect:" + item.id]?.replace(" 수집", "") ?? item.id}</h3><State value={item.freshness} /></div>
+          <div className="ops-pair"><h3>{names[item.id] ?? item.id}</h3><State value={item.freshness} /></div>
           <p className="ops-number">{item.lag_days === null ? "—" : <>{item.lag_days}<small>일 경과</small></>}</p>
           <p className="ops-muted">최근 관측일 {item.observation_date ?? "없음"} · 지연 기준 {item.stale_after_days}일</p>
         </article>)}</div>
@@ -42,7 +42,7 @@ export default async function OperationsPage() {
         <h2>작업 이력</h2>
         {data.jobs.length ? <div className="ops-table" role="region" aria-label="작업별 실행 이력" tabIndex={0}>
           <table><thead><tr>{["작업", "최근 상태", "마지막 성공", "마지막 실패", "최근 오류"].map(title => <th key={title} scope="col">{title}</th>)}</tr></thead>
-            <tbody>{data.jobs.map(job => <tr key={job.id}><th scope="row">{jobNames[job.id] ?? job.id}</th>
+            <tbody>{data.jobs.map(job => <tr key={job.id}><th scope="row">{job.id.startsWith("collect:") ? (names[job.id.slice(8)] ?? job.id.slice(8)) + " 수집" : jobNames[job.id] ?? job.id}</th>
               <td><State value={job.status} /></td><td><Time value={job.last_success_at} /></td>
               <td><Time value={job.last_failure_at} /></td><td>{job.error_code ?? "—"}</td></tr>)}</tbody>
           </table></div> : <p>작업 기록이 없습니다.</p>}
@@ -60,7 +60,8 @@ export default async function OperationsPage() {
     </>}
     <details className="ops-rerun"><summary>수동 재실행 방법</summary>
       <p>관리 서버의 프로젝트 디렉터리에서 필요한 작업을 실행하세요.</p>
-      {["collect:DFF", "collect:IRSTCI01KRM156N", "backup"].map(id => <p key={id}>{jobNames[id] ?? "데이터베이스 백업"}<br/><code>bash scripts/run-job.sh {id}</code></p>)}
+      {data?.indicators.map(({ id }) => <p key={id}>{names[id] ?? id} 수집<br/><code>bash scripts/run-job.sh collect:{id}</code></p>)}
+      <p>데이터베이스 백업<br/><code>bash scripts/run-job.sh backup</code></p>
     </details>
   </main>;
 }
