@@ -1,0 +1,11 @@
+[Unit]
+Description=ABC PostgreSQL backup, replica and restore verification
+After=docker.service network-online.target
+Wants=docker.service network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/abc/backup.conf
+ExecStart=/bin/sh -ec 'cd "$$ABC_PROJECT_DIR"; exec /usr/bin/python3 scripts/backup.py'
+TimeoutStartSec=4h
+UMask=0077

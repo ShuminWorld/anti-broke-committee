@@ -1,0 +1,8 @@
+ABC_PROJECT_DIR=/srv/anti-broke-committee
+ABC_BACKUP_STATE_DIR=/var/lib/abc-ops
+ABC_BACKUP_PRIMARY_DIR=/var/backups/abc
+# Existing dedicated directory on separately mounted storage.
+ABC_BACKUP_REPLICA_DIR=/mnt/abc-backups/abc
+ABC_BACKUP_KEEP_DAILY=7
+ABC_BACKUP_KEEP_WEEKLY=4
+ABC_BACKUP_KEEP_MONTHLY=6

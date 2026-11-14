@@ -1,4 +1,4 @@
-name: M0
+name: ABC verification
 on: [push, pull_request]
 permissions:
   contents: read
@@ -10,3 +10,10 @@ jobs:
       - uses: actions/checkout@v4
       - run: bash scripts/test.sh
       - run: bash scripts/test-m1.sh
+  operations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/test-m7-backup.sh
+      - run: bash scripts/test-m7-recovery.sh

@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 project="abc-m0-test-$(cat /proc/sys/kernel/random/uuid)"
 export POSTGRES_DB=abc POSTGRES_USER=abc
 POSTGRES_PASSWORD=$(openssl rand -hex 32)
-export POSTGRES_PASSWORD API_PORT=0 WEB_PORT=0
+export POSTGRES_PASSWORD API_PORT=0 WEB_PORT=0 ABC_COLLECTION_ENABLED=false
 compose=(docker compose --env-file /dev/null -p "$project" -f compose.yaml)
 cleanup() {
   "${compose[@]}" down --volumes --rmi local

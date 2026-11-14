@@ -6,12 +6,13 @@ from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
 
 import psycopg
-from fastapi import APIRouter, Body, HTTPException, Path, Query, Response
+from fastapi import APIRouter, Body, Depends, HTTPException, Path, Query, Response
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, JsonValue
 
 from abc_api.catalog import CATALOG
+from abc_api.job_history import record_job_failures
 from abc_api.report_exports import export_csv, export_json, export_xlsx, report_rows
 from abc_api.risk_engine import evaluate_rules
 from abc_api.statistics_engine import ALLOWED_QUALITY, shift_month
@@ -244,7 +245,9 @@ def create_report(conn, as_of: datetime, idempotency_key: str | None = None):
     return document
 
 
-@router.post("", response_model=Report)
+@router.post(
+    "", response_model=Report, dependencies=[Depends(record_job_failures("report"))]
+)
 def create(
     response: Response, request: Annotated[ReportRequest, Body()] = ReportRequest()
 ):

@@ -9,7 +9,7 @@ import time
 from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import urlopen
 
 import psycopg
 from psycopg.types.json import Jsonb
@@ -60,14 +60,11 @@ def parse_csv(
 def download(series_id: str) -> str:
     if series_id not in CATALOG:
         raise ValueError("Unsupported series")
-    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}&cosd=2000-01-01"
+    # The canonical export includes history; parse_csv applies the supported cutoff.
+    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
     for attempt in range(3):
         try:
-            request = Request(
-                url,
-                headers={"User-Agent": "Anti-Broke-Committee/0.1 (personal research)"},
-            )
-            with urlopen(request, timeout=20) as response:
+            with urlopen(url, timeout=20) as response:
                 body = response.read(MAX_BYTES + 1)
             if len(body) > MAX_BYTES:
                 raise ValueError("Source response exceeds size limit")

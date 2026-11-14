@@ -4,12 +4,13 @@ from datetime import date, datetime, timezone
 from typing import Literal
 
 import psycopg
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Response
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from abc_api.catalog import CATALOG
+from abc_api.job_history import record_job_failures
 from abc_api.schemas import Indicator
 from abc_api.statistics_engine import analyze
 
@@ -86,7 +87,11 @@ class CorrelationResult(BaseModel):
     input_revision_ids: list[int]
 
 
-@router.post("/correlation", response_model=CorrelationResult)
+@router.post(
+    "/correlation",
+    response_model=CorrelationResult,
+    dependencies=[Depends(record_job_failures("analysis"))],
+)
 def correlation(request: CorrelationRequest, response: Response):
     response.headers["Cache-Control"] = "no-store"
     try:

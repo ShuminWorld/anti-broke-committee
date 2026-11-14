@@ -95,6 +95,20 @@ docker compose down
 
 M0에는 도메인 마이그레이션이 없다. Alembic 설정과 리비전 디렉터리는 `services/api/migrations`에 준비되어 있다. 코드를 수정한 뒤 `docker compose up --build -d --wait`를 다시 실행한다.
 
+## M7 운영
+
+[운영 대시보드](http://localhost:3000/operations)에서 작업별 최근 성공·실패 시각, 지표 관측 지연과 백업 검증 결과를 조회한다. 기존 설치는 API와 worker를 갱신하기 전에 마이그레이션을 적용한다.
+
+```bash
+docker compose build
+docker compose run --rm --no-deps api alembic upgrade head
+docker compose up -d --wait
+```
+
+worker는 마지막 수집 기록을 기준으로 미국 일별 지표를 24시간마다, 한국 월별 지표를 72시간마다 확인한다. 이는 공급원의 새 발표·개정 확인 간격이며, 저장되는 관측값은 각각 일별·월별이다. 수집 실패는 한 시간 뒤 다시 시도한다. 위험 규칙은 10분마다 별도로 평가한다. 개발 환경에서 자동 수집과 정기 위험 평가를 끄려면 `.env`에 `ABC_COLLECTION_ENABLED=false`를 지정한다.
+
+관리자는 WSL 프로젝트 루트에서 `bash scripts/run-job.sh collect:DFF` 또는 `bash scripts/run-job.sh collect:IRSTCI01KRM156N`으로 즉시 재수집할 수 있다. 백업 타이머 설치 및 복제 위치 설정은 [백업·복원 안내](docs/M7_BACKUP.md), 장애 재현과 비공개 접근 검증은 [운영 복구 안내](docs/M7_RECOVERY.md)를 따른다.
+
 ## 자동 검증
 
 ```bash

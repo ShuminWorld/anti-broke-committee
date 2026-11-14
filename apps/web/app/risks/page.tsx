@@ -74,7 +74,7 @@ export default function RiskMonitor() {
           <Link href="/">시장 개요</Link><Link href="/#explorer">지표 탐색</Link>
           <Link href="/correlation">상관관계 분석</Link><Link href="/risks" aria-current="page">위험 모니터</Link>
           <Link href="/validation">역사적 검증</Link>
-          <Link href="/reports">보고서</Link>
+          <Link href="/reports">보고서</Link><Link href="/operations">운영</Link>
         </nav>
       </header>
       <section className="overview risk-head" aria-labelledby="risk-title">

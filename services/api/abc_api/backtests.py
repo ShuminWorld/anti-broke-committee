@@ -4,12 +4,13 @@ from datetime import date, datetime, timezone
 from typing import Annotated, Literal
 
 import psycopg
-from fastapi import APIRouter, HTTPException, Path, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Response
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, JsonValue, model_validator
 
 from abc_api.backtest_engine import run_backtest
+from abc_api.job_history import record_job_failures
 from abc_api.risk_engine import RULES
 from abc_api.statistics_engine import full_months
 
@@ -143,7 +144,11 @@ def observations_for(conn, definitions, end):
     return observations
 
 
-@router.post("", response_model=BacktestRun)
+@router.post(
+    "",
+    response_model=BacktestRun,
+    dependencies=[Depends(record_job_failures("backtest"))],
+)
 def execute(request: BacktestRequest, response: Response):
     response.headers["Cache-Control"] = "no-store"
     definitions = definitions_for(request.rule_id)

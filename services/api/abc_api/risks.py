@@ -4,12 +4,13 @@ from datetime import datetime
 from typing import Any, Literal
 
 import psycopg
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Response
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel
 
 from abc_api.catalog import CATALOG
+from abc_api.job_history import record_job_failures
 from abc_api.risk_engine import RULES, evaluate_rules
 
 router = APIRouter(prefix="/api/v1/risks")
@@ -162,6 +163,34 @@ def observe(conn, now):
     return observations
 
 
+def evaluate_locked(conn):
+    """Persist one evaluation under the caller's shared risk execution lock."""
+    run = conn.execute(
+        """INSERT INTO risk_runs (evaluated_at) VALUES (clock_timestamp())
+           RETURNING id,evaluated_at"""
+    ).fetchone()
+    now = run["evaluated_at"]
+    for definition in RULES:
+        save_rule(conn, definition)
+    for position, result in enumerate(evaluate_rules(observe(conn, now), now)):
+        evaluation = Evaluation.model_validate(result)
+        event_id, action = update_event(conn, evaluation, now)
+        conn.execute(
+            """INSERT INTO risk_evaluations
+               (run_id,rule_id,version,position,result,event_id,action)
+               VALUES (%s,%s,%s,%s,%s,%s,%s)""",
+            (
+                run["id"],
+                evaluation.rule_id,
+                evaluation.version,
+                position,
+                Jsonb(evaluation.model_dump(mode="json")),
+                event_id,
+                action,
+            ),
+        )
+
+
 @router.get("", response_model=RiskMonitor)
 def latest_risks(response: Response):
     response.headers["Cache-Control"] = "no-store"
@@ -173,37 +202,18 @@ def latest_risks(response: Response):
         raise HTTPException(503, "Risk data store unavailable") from None
 
 
-@router.post("/evaluate", response_model=RiskMonitor)
+@router.post(
+    "/evaluate",
+    response_model=RiskMonitor,
+    dependencies=[Depends(record_job_failures("risk"))],
+)
 def evaluate(response: Response):
     response.headers["Cache-Control"] = "no-store"
     try:
         with database() as conn:
             # A contender must see the committed event state after acquiring the lock.
             conn.execute("SELECT pg_advisory_xact_lock(hashtext('abc.risks.evaluate'))")
-            run = conn.execute(
-                """INSERT INTO risk_runs (evaluated_at) VALUES (clock_timestamp())
-                   RETURNING id,evaluated_at"""
-            ).fetchone()
-            now = run["evaluated_at"]
-            for definition in RULES:
-                save_rule(conn, definition)
-            for position, result in enumerate(evaluate_rules(observe(conn, now), now)):
-                evaluation = Evaluation.model_validate(result)
-                event_id, action = update_event(conn, evaluation, now)
-                conn.execute(
-                    """INSERT INTO risk_evaluations
-                       (run_id,rule_id,version,position,result,event_id,action)
-                       VALUES (%s,%s,%s,%s,%s,%s,%s)""",
-                    (
-                        run["id"],
-                        evaluation.rule_id,
-                        evaluation.version,
-                        position,
-                        Jsonb(evaluation.model_dump(mode="json")),
-                        event_id,
-                        action,
-                    ),
-                )
+            evaluate_locked(conn)
             return monitor(conn)
     except psycopg.Error:
         raise HTTPException(503, "Risk data store unavailable") from None

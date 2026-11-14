@@ -99,7 +99,7 @@ export default function Reports() {
   return <main className="reports-page">
     <header className="masthead">
       <Link href="/" className="brand"><span>파산방지위원회<small>Anti-Broke Committee</small></span></Link>
-      <nav aria-label="주요 메뉴"><Link href="/">시장 개요</Link><Link href="/#explorer">지표 탐색</Link><Link href="/correlation">상관관계 분석</Link><Link href="/risks">위험 모니터</Link><Link href="/validation">역사적 검증</Link><Link href="/reports" aria-current="page">보고서</Link></nav>
+      <nav aria-label="주요 메뉴"><Link href="/">시장 개요</Link><Link href="/#explorer">지표 탐색</Link><Link href="/correlation">상관관계 분석</Link><Link href="/risks">위험 모니터</Link><Link href="/validation">역사적 검증</Link><Link href="/reports" aria-current="page">보고서</Link><Link href="/operations">운영</Link></nav>
     </header>
     <section className="overview">
       <h1>보고서</h1>
