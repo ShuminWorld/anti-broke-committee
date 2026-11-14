@@ -53,6 +53,7 @@ services:
     build: ./services/api
     command: ["python", "-m", "abc_api.notification_worker"]
     environment:
+      ABC_WEB_INTERNAL_URL: http://web:3000
       PGHOST: db
       PGPORT: "5432"
       PGDATABASE: ${POSTGRES_DB:-abc}

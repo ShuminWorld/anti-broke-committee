@@ -5,7 +5,10 @@ import os
 import re
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
+from http.client import HTTPException as HTTPClientError
 from typing import Annotated
+from urllib.error import HTTPError
+from urllib.request import urlopen
 from zoneinfo import ZoneInfo
 
 import psycopg
@@ -29,6 +32,7 @@ class Settings:
     dashboard_url: str = "http://localhost:3000"
     cooldown_seconds: int = 3600
     max_age_seconds: int = 900
+    web_internal_url: str = "http://web:3000"
 
     @property
     def configured(self):
@@ -51,6 +55,7 @@ def settings():
         os.getenv("ABC_DASHBOARD_URL", "http://localhost:3000"),
         max(1, int(os.getenv("TELEGRAM_RISK_COOLDOWN_SECONDS", "3600"))),
         max(1, int(os.getenv("TELEGRAM_RISK_MAX_AGE_SECONDS", "900"))),
+        os.getenv("ABC_WEB_INTERNAL_URL", "http://web:3000"),
     )
 
 
@@ -100,36 +105,31 @@ def enroll(conn, config, transport, now):
     return enrolled
 
 
-def daily_text(report, config):
-    lines = ["파산방지위원회 BOT", "일일 브리핑 · " + report["as_of_kst"], ""]
-    for item in report["snapshot"]["overview"]["items"]:
-        indicator, latest = item["indicator"], item.get("latest")
-        value = (
-            latest.get("value")
-            if latest and item["quality"] in {"VALIDATED", "PROVISIONAL"}
-            else None
-        )
-        lines.append(f"{indicator['country']} · {indicator['name']}")
-        change = item.get("change") if value is not None else None
-        lines.append(
-            f"값 {str(value) + '%' if value is not None else '판정 불가'} · 변화 {str(change) + '%p' if change is not None else '—'} · {item['quality']}"
-        )
-        if latest:
-            lines.append("관측 " + str(latest["observation_date"]))
-        lines.append(indicator["source_url"])
-    lines.append("")
-    for risk in report["snapshot"]["risks"]["evaluations"]:
-        lines.append(
-            f"{risk['label']} · {risk['status']} · {risk['validation_status']}"
-        )
-        lines.append(f"입력 {risk['quality']} · 근거 {risk['reason']}")
-    lines.append(
-        f"보고서 #{report['report_id']} · {config.dashboard_url.rstrip('/')}/reports"
-    )
-    text = "\n".join(lines)
-    if len(text) > 4000:
-        raise ValueError("REPORT_TOO_LONG")
-    return text
+def daily_caption(report_id, created_at):
+    day = created_at.astimezone(KST).date()
+    return f"파산방지위원회 · 일일 브리핑\n{day} · 보고서 #{report_id}"
+
+
+def fetch_poster(base_url, report_id):
+    if not isinstance(report_id, int) or report_id <= 0:
+        raise DeliveryError("POSTER_MISSING_REPORT")
+    url = f"{base_url.rstrip('/')}/reports/{report_id}/poster.png"
+    limit = 10_000_000
+    try:
+        with urlopen(url, timeout=25) as response:
+            png = response.read(limit + 1)
+            if (
+                response.headers.get_content_type() == "image/png"
+                and len(png) <= limit
+                and png.startswith(b"\x89PNG\r\n\x1a\n")
+                and png.endswith(b"\x00\x00\x00\x00IEND\xaeB`\x82")
+            ):
+                return png
+            raise DeliveryError("POSTER_INVALID", retry_after=30)
+    except HTTPError as error:
+        raise DeliveryError(f"POSTER_HTTP_{error.code}", retry_after=30) from None
+    except OSError, ValueError, HTTPClientError:
+        raise DeliveryError("POSTER_UNAVAILABLE", retry_after=30) from None
 
 
 def queue(
@@ -225,7 +225,7 @@ def schedule(conn, config, now):
                 config,
                 key,
                 "DAILY",
-                daily_text(report, config),
+                daily_caption(report["report_id"], now),
                 now,
                 report_id=report["report_id"],
             )
@@ -313,17 +313,25 @@ def deliver(conn, config, transport, now, candidates):
             )
             conn.commit()
             return
-    conn.execute(
-        "UPDATE notification_deliveries SET status='SENDING',attempts=attempts+1,attempted_at=%s WHERE id=%s",
-        (now, row["id"]),
-    )
-    attempt = conn.execute(
-        "INSERT INTO notification_attempts(delivery_id,attempted_at,status) VALUES (%s,%s,'SENDING') RETURNING id",
-        (row["id"], now),
-    ).fetchone()["id"]
-    conn.commit()
+    attempt = None
     try:
-        message_id = transport.send(config.chat_id, row["body"])
+        photo = None
+        if row["kind"] == "DAILY":
+            photo = fetch_poster(config.web_internal_url, row["report_id"])
+        conn.execute(
+            "UPDATE notification_deliveries SET status='SENDING',attempts=attempts+1,attempted_at=%s WHERE id=%s",
+            (now, row["id"]),
+        )
+        attempt = conn.execute(
+            "INSERT INTO notification_attempts(delivery_id,attempted_at,status) VALUES (%s,%s,'SENDING') RETURNING id",
+            (row["id"], now),
+        ).fetchone()["id"]
+        conn.commit()
+        if photo is not None:
+            caption = daily_caption(row["report_id"], row["created_at"])
+            message_id = transport.send_photo(config.chat_id, caption, photo)
+        else:
+            message_id = transport.send(config.chat_id, row["body"])
         state, error, delay = "SENT", None, 0
     except DeliveryError as failure:
         state = "UNKNOWN" if failure.uncertain else "FAILED"
@@ -344,10 +352,21 @@ def deliver(conn, config, transport, now, candidates):
             row["id"],
         ),
     )
-    conn.execute(
-        "UPDATE notification_attempts SET status=%s,error_code=%s WHERE id=%s",
-        (state, error, attempt),
-    )
+    if attempt is None:
+        # Rendering failed before a Telegram request was attempted.
+        conn.execute(
+            "UPDATE notification_deliveries SET attempts=attempts+1,attempted_at=%s WHERE id=%s",
+            (now, row["id"]),
+        )
+        conn.execute(
+            "INSERT INTO notification_attempts(delivery_id,attempted_at,status,error_code) VALUES (%s,%s,%s,%s)",
+            (row["id"], now, state, error),
+        )
+    else:
+        conn.execute(
+            "UPDATE notification_attempts SET status=%s,error_code=%s WHERE id=%s",
+            (state, error, attempt),
+        )
     conn.commit()
 
 

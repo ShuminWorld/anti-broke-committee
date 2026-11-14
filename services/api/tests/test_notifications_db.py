@@ -37,10 +37,24 @@ class FakeTelegram:
         return [item for item in self.messages if item["update_id"] >= offset]
 
     def send(self, chat, text):
-        self.sent.append((chat, text))
+        return self._record(("text", chat, text))
+
+    def send_photo(self, chat, caption, png):
+        return self._record(("photo", chat, caption, png))
+
+    def _record(self, message):
+        self.sent.append(message)
         if self.failures:
             raise self.failures.pop(0)
         return 42
+
+
+@pytest.fixture(autouse=True)
+def poster():
+    with patch(
+        "abc_api.notifications.fetch_poster", return_value=b"poster fixture"
+    ) as render:
+        yield render
 
 
 @pytest.fixture(autouse=True)
@@ -80,10 +94,64 @@ def test_enrollment_allowlist_daily_idempotency_and_concurrent_ticks():
     with ThreadPoolExecutor(max_workers=4) as pool:
         list(pool.map(lambda _: tick(NOW, transport, CONFIG), range(4)))
     assert len(transport.sent) == 1 and deliveries()[0]["status"] == "SENT"
+    assert transport.sent[0] == (
+        "photo",
+        "123",
+        "파산방지위원회 · 일일 브리핑\n2026-01-06 · 보고서 #1",
+        b"poster fixture",
+    )
     tick(NOW + timedelta(hours=1), transport, CONFIG)
     assert len(deliveries()) == 1 and len(transport.sent) == 1
     tick(NOW + timedelta(days=1), transport, CONFIG)
     assert len(deliveries()) == 2 and len(transport.sent) == 2
+
+
+def test_poster_retry_uses_original_report_for_pending_legacy_body(poster):
+    transport = FakeTelegram()
+    poster.side_effect = [
+        DeliveryError("POSTER_UNAVAILABLE", retry_after=30),
+        b"saved png",
+    ]
+    tick(NOW, transport, CONFIG)
+    row = deliveries()[0]
+    assert (row["status"], row["attempts"], row["error_code"]) == (
+        "RETRY",
+        1,
+        "POSTER_UNAVAILABLE",
+    )
+    assert not transport.sent
+    with psycopg.connect() as conn:
+        conn.execute(
+            "UPDATE notification_deliveries SET body='legacy text http://localhost:3000'"
+        )
+        assert (
+            conn.execute("SELECT status FROM notification_attempts").fetchone()[0]
+            == "RETRY"
+        )
+    tick(NOW + timedelta(seconds=31), transport, CONFIG)
+    assert deliveries()[0]["status"] == "SENT"
+    assert transport.sent == [
+        (
+            "photo",
+            "123",
+            "파산방지위원회 · 일일 브리핑\n2026-01-06 · 보고서 #1",
+            b"saved png",
+        )
+    ]
+    assert all(
+        c.args == (CONFIG.web_internal_url, row["report_id"])
+        for c in poster.call_args_list
+    )
+
+
+def test_repeated_render_failure_is_bounded_before_telegram_upload(poster):
+    transport = FakeTelegram()
+    poster.side_effect = DeliveryError("POSTER_INVALID", retry_after=30)
+    for minute in (0, 1, 3, 6, 12, 24):
+        tick(NOW + timedelta(minutes=minute), transport, CONFIG)
+    row = deliveries()[0]
+    assert (row["status"], row["attempts"], poster.call_count) == ("FAILED", 5, 5)
+    assert not transport.sent
 
 
 def test_retry_rate_limit_uncertain_and_recipient_change():
@@ -228,6 +296,7 @@ def test_urgent_lifecycle_escalation_cooldown_unknown_and_resolution():
     tick(NOW, transport, config)
     tick(NOW + timedelta(seconds=2), transport, config)
     assert len(transport.sent) == 1 and len(deliveries()) == 1
+    assert transport.sent[0][0] == "text"
     evaluation(NOW + timedelta(seconds=10), "CRITICAL")
     tick(NOW + timedelta(seconds=10), transport, config)
     assert len(transport.sent) == 1 and deliveries()[1]["status"] == "PENDING"

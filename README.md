@@ -6,6 +6,8 @@ M1에서는 미국·한국 대표 지표의 수동 수집, 원본·수정 이력
 
 ## M6 보고서와 Telegram
 
+Telegram 일일 브리핑은 핵심 지표와 위험 등급을 한 장의 포스터로 전송한다. 받은 사진을 원하는 대화로 전달할 수 있고, 보고서 화면에서도 같은 PNG를 저장할 수 있다.
+
 [보고서](http://localhost:3000/reports)에서 현재 자료로 보고서를 만들고 저장된 이력을 조회한다. CSV·XLSX·JSON으로 내려받거나 이미지·PDF를 준비해 PNG 페이지와 다중 페이지 PDF를 저장할 수 있다. 데이터 기준 시각, 출처와 품질, 최근 분석 실행 정보가 포함된다.
 
 Telegram 설정과 검증 범위는 [M6 보고서 안내](docs/M6_REPORTS.md)를 따른다. 업데이트 후 `docker compose up --build -d --wait`와 `docker compose exec api alembic upgrade head`로 서비스와 DB 스키마를 적용한다.

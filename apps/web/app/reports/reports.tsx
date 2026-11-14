@@ -112,6 +112,7 @@ export default function Reports() {
       <div className="section-heading compact"><h2 id="report-title">보고서 #{report.report_id}</h2><span className="status">{report.validation_status}</span></div>
       <p className="quiet">기준 시각 {kst(report.as_of)} · {report.algorithm_version}</p>
       <div className="report-downloads" aria-label="보고서 다운로드">
+        <a href={`/reports/${report.report_id}/poster.png`} download>공유용 포스터 PNG</a>
         {["csv", "xlsx", "json"].map(format => <a key={format} href={endpoint + "/" + report.report_id + "/export/" + format}>{format.toUpperCase()} 다운로드</a>)}
         <button disabled={rendering} onClick={() => void prepareImages()}>{rendering ? "이미지 준비 중…" : "이미지·PDF 준비"}</button>
       </div>

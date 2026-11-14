@@ -10,6 +10,10 @@ PDF는 이미지 기반 A4 문서다. 텍스트 검색·복사나 수치 재사�
 
 ## 일일 보고와 위험 알림
 
+일일 브리핑은 해당 날짜에 저장한 보고서의 한 장짜리 PNG 포스터로 발송한다. 수신자는 Telegram의 전달 메뉴로 원하는 대화에 사진을 공유하거나 기기에 저장할 수 있다. 포스터에는 보고서 기준 시각, 금리 관측일과 단위, 자료 품질, 위험 규칙의 실험 상태와 출처를 함께 표시한다.
+
+대시보드에서도 저장된 보고서를 열어 같은 포스터를 내려받을 수 있다. worker는 Compose 내부 웹 주소로 이미지를 가져와 Telegram에 직접 업로드한다. 수신자는 대시보드 접속 없이 사진을 볼 수 있다.
+
 일일 보고는 Asia/Seoul 기준 하루 한 번을 기본으로 한다. 발송 시각은 변경 가능한 개발 기본값 07:30이다. 대상은 환경 설정에 등록한 본인 개인 Chat ID 하나이며 해당 대화에서 /start를 받은 뒤 등록한다. 토큰과 Chat ID를 로그나 브라우저로 전달하지 않는다.
 
 실험 규칙은 일일 보고서에 실험 상태로 표시한다. 추가 위험 알림은 검증된 WARNING·CRITICAL 등급, 발송 가능 상태, 입력 품질과 신선도를 모두 통과한 사건에 한한다. 같은 사건의 같은 등급을 반복 발송하지 않고, 등급 상승과 해제를 이력에서 구분한다. 데이터가 부족하면 UNKNOWN과 사유를 표시한다.
@@ -18,7 +22,7 @@ PDF는 이미지 기반 A4 문서다. 텍스트 검색·복사나 수치 재사�
 
 예약 키와 발송 기록을 PostgreSQL에 저장해 재기동과 동시 실행을 견딘다. 속도 제한에는 서버가 제공한 재시도 시간을 적용한다. 전송 결과를 확인하지 못한 요청은 별도 상태로 남겨 중복 위험을 드러낸다.
 
-Telegram Bot API sendMessage에는 사용자가 지정하는 중복 방지 키가 없다. 따라서 전송 이후 응답이 유실된 경우 완전한 단 한 번 전달을 보장할 수 없다. API 계약과 호출 제한은 공식 문서에서 확인했다. [sendMessage](https://core.telegram.org/bots/api#sendmessage), [getUpdates](https://core.telegram.org/bots/api#getupdates), [호출 제한](https://core.telegram.org/bots/faq#how-do-i-avoid-hitting-limits)
+Telegram 사진·텍스트 발송에는 사용자가 지정하는 중복 방지 키가 없다. 따라서 전송 이후 응답이 유실된 경우 완전한 단 한 번 전달을 보장할 수 없다. [sendPhoto](https://core.telegram.org/bots/api#sendphoto), [sendMessage](https://core.telegram.org/bots/api#sendmessage), [호출 제한](https://core.telegram.org/bots/faq#how-do-i-avoid-hitting-limits)
 
 ## 검증 계획
 
