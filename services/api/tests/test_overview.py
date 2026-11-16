@@ -26,13 +26,14 @@ def test_empty_overview_keeps_catalog_and_explicit_missing():
         response = get_overview()
     assert response.status_code == 200
     data = response.json()
-    assert data["total"] == 5
+    assert data["total"] == 9
     assert {item["indicator"]["country"] for item in data["items"]} == {
         "US",
         "KR",
         "JP",
         "CN",
         "EA",
+        "GLOBAL",
     }
     assert all(item["latest"] is None for item in data["items"])
     assert all(item["freshness"] == "MISSING" for item in data["items"])

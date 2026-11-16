@@ -116,4 +116,8 @@ def test_operations_integrates_failure_recovery_and_stale_observation(tmp_path):
         "IRSTCI01JPM156N": "MISSING",
         "IR3TIB01CNM156N": "MISSING",
         "ECBDFR": "MISSING",
+        "DGS10": "MISSING",
+        "NASDAQCOM": "MISSING",
+        "KOSPI": "MISSING",
+        "GOLD_KRW": "MISSING",
     }

@@ -44,3 +44,22 @@ test("proxy turns upstream connectivity errors into a generic retryable response
     globalThis.fetch = original;
   }
 });
+
+test("proxy forwards underscored catalog IDs while rejecting path syntax", async (t) => {
+  const upstream = t.mock.method(globalThis, "fetch", async url => {
+    assert.equal(url.pathname, "/api/v1/series/GOLD_KRW");
+    return Response.json({ items: [] });
+  });
+  for (const id of ["../admin", "GOLD_KRW/extra", "GOLD?key=secret", "A".repeat(65)]) {
+    const response = await GET(new Request("http://web/api/v1/series/test"), {
+      params: Promise.resolve({ path: ["v1", "series", id] }),
+    });
+    assert.equal(response.status, 404);
+  }
+  assert.equal(upstream.mock.callCount(), 0);
+  const response = await GET(new Request("http://web/api/v1/series/GOLD_KRW"), {
+    params: Promise.resolve({ path: ["v1", "series", "GOLD_KRW"] }),
+  });
+  assert.equal(response.status, 200);
+  assert.equal(upstream.mock.callCount(), 1);
+});

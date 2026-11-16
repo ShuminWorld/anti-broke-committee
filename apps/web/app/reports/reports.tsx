@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Term from "../term";
 import { useEffect, useRef, useState } from "react";
-import { kst, names } from "../data";
+import { kst, names, unitLabel, changeUnitLabel } from "../data";
 import { grades, qualities, type Grade } from "../risks/data";
 import { deliveryLabels, type Notifications, type Report, type ReportSummary } from "./data";
 import { renderReport } from "./export";
@@ -124,9 +124,10 @@ export default function Reports() {
       </div>}
       <div className="report-metrics">{report.snapshot.overview.items.map(item => <article key={item.indicator.id}>
         <p className="quiet">{item.indicator.country} · {item.indicator.id}</p><h3><Term term={item.indicator.id}>{names[item.indicator.id] ?? item.indicator.name}</Term></h3>
-        <strong>{item.latest?.value ?? "—"} {item.indicator.unit === "percent" ? "%" : item.indicator.unit}</strong>
+        <strong>{item.latest?.value ?? "—"} {unitLabel(item.indicator.unit, item.indicator.currency)}</strong>
         <p>{item.latest?.observation_date ?? "관측값 없음"} · <Term term={item.quality}>{qualities[item.quality] ?? item.quality}</Term></p>
-        <p>직전 관측 대비 {item.change === null ? "산출 불가" : item.change + (item.indicator.unit === "percent" ? "%p" : "")}</p>
+        <p>직전 관측 대비 {item.change === null ? "산출 불가" : item.change + " " + changeUnitLabel(item.indicator.unit, item.indicator.currency)}</p>
+        {item.indicator.price_basis === "source_snapshot" && <p>수집 시점의 국제 현물 환산 시세</p>}
         <a href={item.indicator.source_url} target="_blank" rel="noreferrer">원천 자료 ↗</a>
       </article>)}</div>
       <h3>한·미 위험 규칙</h3>

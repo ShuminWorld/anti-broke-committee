@@ -16,6 +16,9 @@ LABELS = {
     "validation_status": "검증 상태",
     "id": "지표 코드",
     "unit": "단위",
+    "currency": "통화",
+    "calendar": "관측일 기준",
+    "price_basis": "가격 기준",
     "frequency": "관측 주기",
     "source": "공급원",
     "institution": "원천 기관",
@@ -95,6 +98,16 @@ LABELS = {
 }
 
 
+def display_unit(indicator, difference=False):
+    unit = indicator["unit"]
+    return {
+        "percent": "%p" if difference else "%",
+        "index": "포인트",
+        "krw_per_gram": "원/g",
+        "usd_per_troy_ounce": "USD/트로이온스",
+    }.get(unit, unit)
+
+
 def report_rows(report):
     rows = []
 
@@ -122,7 +135,7 @@ def report_rows(report):
         value = (
             "값 없음"
             if latest is None or latest["value"] is None
-            else latest["value"] + " " + indicator["unit"]
+            else latest["value"] + " " + display_unit(indicator)
         )
         observed = latest["observation_date"] if latest else "관측 없음"
         add(
@@ -164,9 +177,18 @@ def report_rows(report):
             "citation",
         ):
             add(section, LABELS[key], indicator[key])
+        if indicator.get("currency"):
+            add(section, LABELS["currency"], indicator["currency"])
+        for key in ("definition", "calendar", "price_basis"):
+            if indicator.get(key):
+                add(section, LABELS[key], indicator[key])
         for key in ("quality", "freshness", "change"):
             add(section, LABELS[key], item[key])
-        add(section, LABELS["change_unit"], "%p")
+        add(
+            section,
+            LABELS["change_unit"],
+            item.get("change_unit", display_unit(indicator, difference=True)),
+        )
         for prefix in ("latest", "previous"):
             observation = item[prefix]
             if observation is None:

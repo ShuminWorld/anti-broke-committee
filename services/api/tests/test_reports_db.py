@@ -93,8 +93,9 @@ def test_five_economies_have_distinct_snapshot_evidence_and_exports():
         ingest(code, lambda s, v=index: f"observation_date,{s}\n2020-01-01,{v}.25")
     report = create()
     items = report["snapshot"]["overview"]["items"]
-    assert len(items) == len(series)
-    for item in items:
+    observed_items = [item for item in items if item["latest"] is not None]
+    assert len(observed_items) == len(series)
+    for item in observed_items:
         indicator = item["indicator"]
         assert indicator["id"] == series[indicator["country"]]
         assert item["latest"]["value"] and item["latest"]["fetch_run_id"]

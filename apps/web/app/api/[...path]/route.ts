@@ -42,7 +42,7 @@ export async function GET(request: Request, context: RouteContext) {
     ["indicators", "overview", "risks", "backtests", "reports", "notifications"].includes(path[1]);
   const series =
     path.length === 3 && path[0] === "v1" && path[1] === "series" &&
-    /^[A-Z0-9]+$/.test(path[2]);
+    /^[A-Z0-9][A-Z0-9_]{0,63}$/.test(path[2]);
   const savedBacktest =
     path.length === 3 && path[0] === "v1" && ["backtests", "reports"].includes(path[1]) &&
     /^[1-9]\d{0,18}$/.test(path[2]);

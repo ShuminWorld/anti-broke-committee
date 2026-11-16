@@ -1,6 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { chartSegments, loadSeries, presetStart } from "../app/data.ts";
+import { chartSegments, displayValue, loadSeries, presetStart, unitLabel, changeUnitLabel } from "../app/data.ts";
+
+test("market units retain index levels, gold weight and rate changes", () => {
+  assert.equal(unitLabel("percent"), "%");
+  assert.equal(changeUnitLabel("percent"), "%p");
+  assert.equal(unitLabel("index"), "포인트");
+  assert.equal(changeUnitLabel("index"), "포인트");
+  assert.equal(unitLabel("krw_per_gram", "KRW"), "원/g");
+  assert.equal(unitLabel("usd_per_troy_ounce", "USD"), "USD/트로이온스");
+  assert.equal(displayValue("166789.168892", "krw_per_gram"), "166,789.17");
+  assert.equal(displayValue("3.04400", "percent"), "3.04400");
+});
 
 const row = (date, value) => ({ observation_date: date, value });
 test("chart breaks at missing observations and absent periods", () => {
@@ -21,6 +32,16 @@ test("chart breaks at missing observations and absent periods", () => {
     ).map((segment) => segment.length),
     [2, 1],
   );
+});
+
+test("business-day charts join Friday to Monday while retaining explicit and weekday gaps", () => {
+  assert.deepEqual(chartSegments([
+    row("2026-11-06", "100"), row("2026-11-09", "101"), row("2026-11-11", "102"),
+  ], "daily", "business").map(segment => segment.length), [2, 1]);
+  assert.deepEqual(chartSegments([
+    row("2026-11-06", "100"), row("2026-11-09", null), row("2026-11-10", "102"),
+  ], "daily", "business").map(segment => segment.length), [1, 1]);
+  assert.deepEqual(chartSegments([row("2026-11-16", "200000")], "daily").map(segment => segment.length), [1]);
 });
 test("year presets preserve valid dates across leap years", () => {
   assert.equal(presetStart(1, "2024-02-29"), "2023-02-28");

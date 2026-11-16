@@ -159,7 +159,7 @@ export default function CorrelationLab({ today }: { today: string }) {
         <p className="eyebrow">CORRELATION LAB</p>
         <h1 id="lab-title">지표 사이의 관계</h1>
         <p className="intro">
-          같은 월의 관측값으로 금리 흐름을 비교합니다. 상관관계와 시차는
+            같은 월의 관측값으로 지표의 흐름을 비교합니다. 상관관계와 시차는
           인과관계나 미래 예측의 근거가 아닙니다.
         </p>
       </section>
@@ -295,6 +295,13 @@ export default function CorrelationLab({ today }: { today: string }) {
           <span>{invalid || "조건을 선택한 뒤 실행하세요."}</span>
         </div>
       </form>
+        {catalog.some(item => [parameters.x_id, parameters.y_id].includes(item.id) &&
+          (item.calendar === "business" || item.price_basis === "source_snapshot")) && (
+          <p className="notice">
+            거래일 자료는 휴장일 때문에 월별 분석의 완전한 날짜 조건을 충족하지 못할 수 있습니다.
+            금 현물 환산가는 첫 수집 이후 자료를 쌓으므로, 충분한 관측이 모일 때까지 판정 불가로 표시될 수 있습니다.
+          </p>
+        )}
       {loading && (
         <p className="notice" role="status">
           월별 정렬과 통계 계산을 진행하고 있습니다…

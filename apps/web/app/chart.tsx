@@ -1,14 +1,18 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { chartSegments, type Observation } from "./data";
+import { chartSegments, displayValue, type Observation } from "./data";
 export default function Chart({
   rows,
   frequency,
   title,
+  unit = "%",
+  calendar = "calendar",
 }: {
   rows: Observation[];
   frequency: string;
   title: string;
+  unit?: string;
+  calendar?: string;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null),
     wrapper = useRef<HTMLDivElement>(null);
@@ -32,7 +36,7 @@ export default function Chart({
       const lineColor = styles.getPropertyValue("--chart-line").trim();
       const gridColor = styles.getPropertyValue("--chart-grid").trim();
       const labelColor = styles.getPropertyValue("--chart-label").trim();
-      const left = 44,
+      const left = unit === "%" ? 44 : 76,
         right = width - 14,
         top = 18,
         bottom = height - 34;
@@ -67,7 +71,7 @@ export default function Chart({
         context.fillStyle = labelColor;
         context.fillText(value.toFixed(2), left - 9, position + 4);
       }
-      for (const segment of chartSegments(rows, frequency)) {
+      for (const segment of chartSegments(rows, frequency, calendar)) {
         context.strokeStyle = lineColor;
         context.lineWidth = 2;
         context.beginPath();
@@ -109,8 +113,8 @@ export default function Chart({
           context.stroke();
         }
         const label = selected.observation_date + " · " +
-          (selected.value === null ? "결측" : selected.value + " %");
-        const labelWidth = context.measureText(label).width + 16;
+          (selected.value === null ? "결측" : displayValue(selected.value, unit) + " " + unit);
+        const labelWidth = Math.min(context.measureText(label).width + 16, right - left);
         const labelX = Math.max(left, Math.min(positionX - labelWidth / 2, right - labelWidth));
         context.fillStyle = styles.backgroundColor;
         context.fillRect(labelX, top, labelWidth, 24);
@@ -119,7 +123,7 @@ export default function Chart({
         context.strokeRect(labelX, top, labelWidth, 24);
         context.fillStyle = labelColor;
         context.textAlign = "left";
-        context.fillText(label, labelX + 8, top + 16);
+        context.fillText(label, labelX + 8, top + 16, labelWidth - 16);
         context.restore();
       }
       context.textAlign = "left";
@@ -136,13 +140,14 @@ export default function Chart({
     observer.observe(box);
     draw();
     return () => observer.disconnect();
-  }, [rows, frequency, selected]);
+  }, [rows, frequency, selected, unit, calendar]);
   function inspect(clientX: number) {
     const box = canvas.current?.getBoundingClientRect();
     if (!box || !rows.length) return;
+    const left = unit === "%" ? 44 : 76;
     const fraction = Math.max(
       0,
-      Math.min(1, (clientX - box.left - 44) / (box.width - 58)),
+      Math.min(1, (clientX - box.left - left) / (box.width - left - 14)),
     );
     const first = Date.parse(rows[0].observation_date),
       last = Date.parse(rows[rows.length - 1].observation_date),
@@ -161,7 +166,7 @@ export default function Chart({
         <canvas
           ref={canvas}
           role="img"
-          aria-label={`${title}, 단위 퍼센트. 관측값은 아래 표에서 확인할 수 있습니다.`}
+          aria-label={`${title}, 단위 ${unit}. 관측값은 아래 표에서 확인할 수 있습니다.`}
           onPointerMove={(event) => inspect(event.clientX)}
           onPointerDown={(event) => inspect(event.clientX)}
           onPointerLeave={(event) => {
@@ -177,7 +182,7 @@ export default function Chart({
           <>
             <time>{selected.observation_date}</time>
             <strong>
-              {selected.value === null ? "결측" : selected.value + " %"}
+              {selected.value === null ? "결측" : displayValue(selected.value, unit) + " " + unit}
             </strong>
           </>
         ) : (

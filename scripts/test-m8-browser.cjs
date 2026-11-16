@@ -10,12 +10,13 @@ const base = process.env.ABC_WEB_URL || "http://127.0.0.1:3000";
       const page = await browser.newPage({ viewport: { width, height: 1000 } });
       await page.goto(base);
       const selector = page.getByLabel("국가", { exact: true });
-      await page.waitForFunction(() => document.querySelectorAll(".metric").length === 5);
       const summary = await (await page.request.get(base + "/api/v1/overview")).json();
+      await page.waitForFunction(count => document.querySelectorAll(".metric").length === count, summary.items.length);
       const options = await selector.locator("option").evaluateAll(items => items.map(item => item.value));
-      assert.deepEqual(new Set(options), new Set(["US", "KR", "JP", "CN", "EA"]));
+      assert.deepEqual(new Set(options), new Set(summary.items.map(item => item.indicator.country)));
       for (const { indicator, latest } of summary.items) {
         await selector.selectOption(indicator.country);
+        await page.getByLabel("지표", { exact: true }).selectOption(indicator.id);
         assert.equal(await page.getByLabel("지표", { exact: true }).inputValue(), indicator.id);
         const source = page.locator(".provenance a");
         await page.waitForFunction(url => document.querySelector(".provenance a")?.href === url, indicator.source_url);

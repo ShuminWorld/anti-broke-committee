@@ -13,7 +13,13 @@ import pytest
 
 from abc_api.catalog import CATALOG
 from abc_api.main import app
-from abc_api.report_exports import export_csv, export_json, export_xlsx, report_rows
+from abc_api.report_exports import (
+    display_unit,
+    export_csv,
+    export_json,
+    export_xlsx,
+    report_rows,
+)
 from abc_api.reports import _overview
 
 URL = "/api/v1/reports"
@@ -59,6 +65,29 @@ def test_latest_missing_or_invalid_never_creates_change_from_older_values():
     assert stale["quality"] == stale["freshness"] == "STALE"
 
 
+@pytest.mark.parametrize(
+    ("unit", "label"),
+    [("percent", "%p"), ("index", "포인트"), ("krw_per_gram", "원/g")],
+)
+def test_market_changes_preserve_units_and_allow_only_known_weekend_gaps(unit, label):
+    metadata = dict(CATALOG["DFF"], unit=unit, calendar="business")
+    monday = observed("2026-11-09", "1200.25")
+    friday = observed("2026-11-06", "1200")
+    with patch.dict(CATALOG, {"DFF": metadata}):
+        item = _overview([monday, friday], NOW)["items"][0]
+        assert item["change"] == "0.25"
+        assert item["change_unit"] == label
+        # Missing weekday data remains unknown without a verified holiday calendar.
+        thursday = observed("2026-11-05", "1200")
+        assert _overview([monday, thursday], NOW)["items"][0]["change"] is None
+        missing = observed("2026-11-06", None, "MISSING")
+        assert _overview([monday, missing, thursday], NOW)["items"][0]["change"] is None
+    assert display_unit(metadata, difference=True) == label
+    # Quote snapshots use calendar dates and do not assert a Friday-to-Monday return.
+    with patch.dict(CATALOG, {"DFF": dict(metadata, calendar="calendar")}):
+        assert _overview([monday, friday], NOW)["items"][0]["change"] is None
+
+
 def test_export_formats_preserve_unicode_metadata_and_block_formula_interpretation():
     payload = {
         "report_id": 1,
@@ -90,6 +119,51 @@ def test_export_formats_preserve_unicode_metadata_and_block_formula_interpretati
         assert not sheet.findall(".//x:f", ns)
         values = [node.text for node in sheet.findall(".//x:t", ns)]
         assert "=1+1" in values and "원문" in values
+
+
+@pytest.mark.parametrize(
+    ("unit", "label"), [("index", "포인트"), ("krw_per_gram", "원/g")]
+)
+def test_price_report_export_never_labels_change_as_percentage_points(unit, label):
+    indicator = dict(CATALOG["DFF"], unit=unit)
+    report = {
+        "report_id": 1,
+        "created_at": NOW.isoformat(),
+        "as_of": NOW.isoformat(),
+        "as_of_kst": NOW.isoformat(),
+        "algorithm_version": "market-daily-v3",
+        "parameters": {},
+        "validation_status": "EXPERIMENTAL",
+        "snapshot": {
+            "overview": {
+                "items": [
+                    {
+                        "indicator": indicator,
+                        "latest": observed("2026-11-09", "1200"),
+                        "previous": observed("2026-11-06", "1199"),
+                        "quality": "PROVISIONAL",
+                        "freshness": "CURRENT",
+                        "change": "1",
+                    }
+                ]
+            },
+            "risks": {
+                "evaluated_at": NOW.isoformat(),
+                "last_saved_run_id": None,
+                "evaluations": [],
+            },
+            "analysis": None,
+            "backtest": None,
+        },
+    }
+    report["rows"] = report_rows(report)
+    assert [row["value"] for row in report["rows"] if row["label"] == "차이 단위"] == [
+        label
+    ]
+    csv_data = export_csv(report).decode("utf-8-sig")
+    assert label in csv_data and "%p" not in csv_data
+    with zipfile.ZipFile(io.BytesIO(export_xlsx(report))) as archive:
+        assert label in archive.read("xl/worksheets/sheet1.xml").decode()
 
 
 def test_report_rows_put_current_summary_first_and_expand_nested_audit_values():

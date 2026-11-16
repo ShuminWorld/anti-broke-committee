@@ -129,24 +129,21 @@ h1 {
 }
 .metrics {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0;
   border-top: 1px solid #302e2a;
   border-bottom: 1px solid #d7d0c4;
 }
 .metric {
   min-width: 0;
-  grid-column: span 2;
+  grid-column: span 1;
   background: transparent;
   padding: 25px 20px 18px;
 }
-.metric:nth-child(-n + 2) {
-  grid-column: span 3;
-}
-.metric:not(:first-child):not(:nth-child(3)) {
+.metric:not(:nth-child(3n + 1)) {
   border-left: 1px solid #d7d0c4;
 }
-.metric:nth-child(n + 3) {
+.metric:nth-child(n + 4) {
   border-top: 1px solid #d7d0c4;
 }
 .metric-top,
@@ -177,6 +174,18 @@ h1 {
   font-size: 23px;
   margin-left: 9px;
   color: #6c665c;
+  letter-spacing: 0;
+}
+.metric-value[data-unit]:not([data-unit="percent"]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 8px;
+  font-size: clamp(27px, 3.4vw, 44px);
+}
+.metric-value[data-unit]:not([data-unit="percent"]) span {
+  margin-left: 0;
+  font-size: 13px;
   letter-spacing: 0;
 }
 .metric-bottom {
@@ -568,6 +577,9 @@ footer a {
   }
   .metrics .metric:nth-child(even) {
     border-left: 1px solid #d7d0c4;
+  }
+  .metrics .metric:nth-child(n + 3) {
+    border-top: 1px solid #d7d0c4;
   }
   .metrics .metric:last-child:nth-child(odd) {
     grid-column: span 2;

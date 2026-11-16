@@ -52,7 +52,8 @@ const base = process.env.ABC_WEB_URL || 'http://127.0.0.1:3000';
     await mobile.goto(base);
     await mobile.waitForSelector('.metric h2 .term-trigger');
     const terms = mobile.locator('.metric h2 .term-trigger');
-    assert.equal(await terms.count(), 5);
+    const summary = await (await mobile.request.get(base + '/api/v1/overview')).json();
+    assert.equal(await terms.count(), summary.items.length);
     for (let index = 0; index < await terms.count(); index++) {
       const trigger = terms.nth(index);
       await trigger.tap();

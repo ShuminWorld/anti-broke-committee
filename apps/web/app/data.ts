@@ -3,6 +3,10 @@ export type Indicator = {
   country: string;
   name: string;
   unit: string;
+  currency?: string | null;
+  calendar?: "calendar" | "business";
+  price_basis?: string | null;
+  category?: string | null;
   frequency: "daily" | "monthly";
   institution: string;
   source: string;
@@ -25,10 +29,14 @@ export type SeriesPage = {
   freshness: string;
   quality_summary: {
     missing_value_count: number;
-    absent_period_count: number;
+    absent_period_count: number | null;
   };
 };
 export const names: Record<string, string> = {
+  DGS10: "미국 10년물 국채 금리",
+  NASDAQCOM: "나스닥 종합지수",
+  KOSPI: "코스피 지수",
+  GOLD_KRW: "국제 금 현물 환산가",
   DFF: "미국 실효 연방기금금리",
   IRSTCI01KRM156N: "한국 콜·은행간 금리",
   IRSTCI01JPM156N: "일본 콜·은행간 금리",
@@ -36,8 +44,25 @@ export const names: Record<string, string> = {
   ECBDFR: "유로존 ECB 예금금리",
 };
 export const countries: Record<string, string> = {
-  US: "미국", KR: "한국", JP: "일본", CN: "중국", EA: "유로존",
+  US: "미국", KR: "한국", JP: "일본", CN: "중국", EA: "유로존", GLOBAL: "국제",
 };
+export function unitLabel(unit: string, currency?: string | null): string {
+  if (unit === "percent") return "%";
+  if (unit === "index") return "포인트";
+  if (unit === "usd_per_troy_ounce") return "USD/트로이온스";
+  if (unit === "krw_per_gram") return "원/g";
+  return currency ? currency + " / " + unit : unit;
+}
+export function changeUnitLabel(unit: string, currency?: string | null): string {
+  return unit === "percent" ? "%p" : unitLabel(unit, currency);
+}
+export function displayValue(value: string, unit: string): string {
+  if (unit === "percent" || unit === "%") return value;
+  const number = Number(value);
+  return Number.isFinite(number)
+    ? number.toLocaleString("ko-KR", { maximumFractionDigits: 2 })
+    : value;
+}
 export const frequencies = { daily: "일별", monthly: "월별" };
 export function presetStart(years: number | null, today: string): string {
   if (years === null) return "2000-01-01";
@@ -51,6 +76,7 @@ export function continuous(
   previous: string,
   current: string,
   frequency: string,
+  calendar = "calendar",
 ) {
   const first = new Date(previous + "T00:00:00Z"),
     last = new Date(current + "T00:00:00Z");
@@ -61,11 +87,20 @@ export function continuous(
         first.getUTCMonth() ===
       1
     );
+  if (calendar === "business") {
+    const expected = new Date(first);
+    expected.setUTCDate(expected.getUTCDate() + 1);
+    while ([0, 6].includes(expected.getUTCDay())) {
+      expected.setUTCDate(expected.getUTCDate() + 1);
+    }
+    return last.getTime() === expected.getTime();
+  }
   return last.getTime() - first.getTime() === 86400000;
 }
 export function chartSegments(
   rows: Observation[],
   frequency: string,
+  calendar = "calendar",
 ): Observation[][] {
   const segments: Observation[][] = [];
   let segment: Observation[] = [];
@@ -81,6 +116,7 @@ export function chartSegments(
         segment[segment.length - 1].observation_date,
         row.observation_date,
         frequency,
+        calendar,
       )
     ) {
       segments.push(segment);

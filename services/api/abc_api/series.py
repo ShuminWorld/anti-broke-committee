@@ -2,6 +2,7 @@
 
 from datetime import date, datetime, timezone
 from typing import Annotated
+from zoneinfo import ZoneInfo
 
 import psycopg
 from fastapi import APIRouter, HTTPException, Query
@@ -20,7 +21,7 @@ def indicators():
 
 @router.get("/overview", response_model=Overview)
 def overview():
-    today = datetime.now(timezone.utc).date()
+    now = datetime.now(timezone.utc)
     try:
         with psycopg.connect(
             row_factory=dict_row, connect_timeout=3, options="-c statement_timeout=5000"
@@ -37,6 +38,7 @@ def overview():
     latest = {row.pop("indicator_id"): row for row in rows}
     items = []
     for indicator_id, indicator in CATALOG.items():
+        today = now.astimezone(ZoneInfo(indicator["timezone"])).date()
         observation = latest.get(indicator_id)
         freshness = "MISSING"
         if observation is not None and observation["value"] is not None:
@@ -63,7 +65,7 @@ def series(
 ):
     if indicator_id not in CATALOG:
         raise HTTPException(404, "Unknown indicator")
-    today = datetime.now(timezone.utc).date()
+    today = datetime.now(ZoneInfo(CATALOG[indicator_id]["timezone"])).date()
     end = end or today
     if start > end or start < date(2000, 1, 1) or end > today:
         raise HTTPException(422, "Invalid observation interval")
@@ -114,13 +116,18 @@ def series(
             if CATALOG[indicator_id]["frequency"] == "monthly"
             else (last - first).days + 1
         )
+    trading = CATALOG[indicator_id].get("calendar") == "business"
     return {
         "quality_summary": {
             "available_start": summary["first"],
             "available_end": summary["last"],
             "missing_value_count": summary["missing"],
-            "absent_period_count": expected - summary["count"],
-            "scope": "retained history; gaps are reported without filling observations",
+            "absent_period_count": None if trading else expected - summary["count"],
+            "scope": (
+                "retained trading observations; exchange holidays are not enumerated and absent periods are not estimated"
+                if trading
+                else "retained history; gaps are reported without filling observations"
+            ),
         },
         "indicator": CATALOG[indicator_id],
         "items": rows[:limit],

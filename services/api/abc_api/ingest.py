@@ -6,10 +6,12 @@ import hashlib
 import io
 import json
 import time
+import xml.etree.ElementTree as ET
 from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
+from zoneinfo import ZoneInfo
 
 import psycopg
 from psycopg.types.json import Jsonb
@@ -20,12 +22,66 @@ START = date(2000, 1, 1)
 MAX_BYTES = 4_000_000
 
 
+def source_rows(payload, series_id, now):
+    """Interpret source-native payloads; original text is retained as evidence."""
+    source = CATALOG[series_id]["source"]
+    if source == "NAVER_FINANCE":
+        root = ET.fromstring(payload)
+        chart = root.find(".//chartdata")
+        if (
+            chart is None
+            or chart.get("symbol") != "KOSPI"
+            or chart.get("timeframe") != "day"
+        ):
+            raise ValueError("Unexpected KOSPI chart")
+        rows = []
+        local = now.astimezone(ZoneInfo("Asia/Seoul"))
+        for item in chart.findall("item"):
+            fields = item.attrib["data"].split("|")
+            if len(fields) != 6:
+                raise ValueError("Invalid KOSPI candle")
+            observed = datetime.strptime(fields[0], "%Y%m%d").date()
+            if observed == local.date() and (local.hour, local.minute) < (15, 30):
+                continue
+            rows.append(
+                {"observation_date": observed.isoformat(), series_id: fields[4]}
+            )
+        return rows
+    if source == "GOLD_API":
+        quote = gold_quote(payload, now)
+        return [
+            {"observation_date": quote[0].date().isoformat(), series_id: str(quote[1])}
+        ]
+    raise ValueError("Unsupported native source")
+
+
+def gold_quote(payload, now):
+    quote = json.loads(payload, parse_float=Decimal)
+    if quote.get("symbol") != "XAU" or quote.get("currency") != "KRW":
+        raise ValueError("Unexpected gold symbol or currency")
+    updated = datetime.fromisoformat(quote["updatedAt"].replace("Z", "+00:00"))
+    if updated.utcoffset() is None or updated > now:
+        raise ValueError("Invalid gold quote timestamp")
+    price = Decimal(str(quote["price"]))
+    if not price.is_finite() or not Decimal(0) < price <= Decimal("10000000000"):
+        raise ValueError("Invalid gold quote")
+    return updated.astimezone(timezone.utc), (price / Decimal("31.1034768")).quantize(
+        Decimal("0.01")
+    )
+
+
 def parse_csv(
-    payload: str, series_id: str, today: date
+    payload: str, series_id: str, today: date, *, now: datetime | None = None
 ) -> list[tuple[date, Decimal | None, str]]:
-    reader = csv.DictReader(io.StringIO(payload))
-    if reader.fieldnames != ["observation_date", series_id]:
-        raise ValueError("Unexpected CSV columns")
+    now = now or datetime.combine(today, datetime.max.time(), tzinfo=timezone.utc)
+    if CATALOG[series_id]["source"] == "FRED" or payload.startswith(
+        "observation_date,"
+    ):
+        reader = csv.DictReader(io.StringIO(payload))
+        if reader.fieldnames != ["observation_date", series_id]:
+            raise ValueError("Unexpected CSV columns")
+    else:
+        reader = source_rows(payload, series_id, now)
     rows = []
     seen = set()
     for row in reader:
@@ -47,8 +103,13 @@ def parse_csv(
                 value = Decimal(raw)
             except InvalidOperation as exc:
                 raise ValueError("Invalid numeric value") from exc
-            if not value.is_finite() or not Decimal("-100") <= value <= Decimal("1000"):
-                raise ValueError("Non-finite or implausible interest rate")
+            low, high = (
+                (Decimal("-100"), Decimal("1000"))
+                if CATALOG[series_id]["unit"] == "percent"
+                else (Decimal("0"), Decimal("1000000000"))
+            )
+            if not value.is_finite() or not low <= value <= high:
+                raise ValueError("Non-finite or implausible observation")
             quality = "PROVISIONAL"
         if observed >= START:
             rows.append((observed, value, quality))
@@ -61,14 +122,19 @@ def download(series_id: str) -> str:
     if series_id not in CATALOG:
         raise ValueError("Unsupported series")
     # The canonical export includes history; parse_csv applies the supported cutoff.
-    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
+    source = CATALOG[series_id]["source"]
+    url = {
+        "FRED": f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}",
+        "NAVER_FINANCE": "https://fchart.stock.naver.com/sise.nhn?symbol=KOSPI&timeframe=day&count=3000&requestType=0",
+        "GOLD_API": "https://api.gold-api.com/price/XAU/KRW",
+    }[source]
     for attempt in range(3):
         try:
             with urlopen(url, timeout=20) as response:
                 body = response.read(MAX_BYTES + 1)
             if len(body) > MAX_BYTES:
                 raise ValueError("Source response exceeds size limit")
-            return body.decode("utf-8-sig")
+            return body.decode("euc-kr" if source == "NAVER_FINANCE" else "utf-8-sig")
         except (URLError, TimeoutError) as exc:
             if isinstance(exc, HTTPError) and exc.code not in (429, 500, 502, 503, 504):
                 raise
@@ -91,7 +157,10 @@ def ingest(series_id: str, fetch=download) -> dict:
             conn.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (series_id,))
             payload = fetch(series_id)
             retrieved = datetime.now(timezone.utc)
-            rows = parse_csv(payload, series_id, retrieved.date())
+            today = retrieved.astimezone(
+                ZoneInfo(CATALOG[series_id]["timezone"])
+            ).date()
+            rows = parse_csv(payload, series_id, today, now=retrieved)
             dates = {row[0] for row in rows}
             existing = conn.execute(
                 "SELECT DISTINCT observation_date FROM observations WHERE indicator_id=%s "

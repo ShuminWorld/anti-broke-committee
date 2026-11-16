@@ -9,6 +9,8 @@ import {
   kst,
   loadSeries,
   names,
+  displayValue,
+  unitLabel,
   presetStart,
   type Indicator,
   type Observation,
@@ -147,7 +149,7 @@ export default function Dashboard({ today }: { today: string }) {
             <p className="eyebrow">GLOBAL MACRO</p>
             <h1 id="overview-title">세계 경제를 읽는 시간</h1>
             <p className="intro">
-              미국·한국·일본·중국·유로존의 단기금리와 관측일을 확인합니다.
+              금리·주가지수·금 현물 가격의 관측일과 출처를 확인합니다.
             </p>
           </div>
           <span className="date-label">
@@ -171,17 +173,17 @@ export default function Dashboard({ today }: { today: string }) {
                 <div className="metric-top">
                   <span>
                     {countries[item.indicator.country] ?? item.indicator.country} ·{" "}
-                    {frequencies[item.indicator.frequency]}
+                    {item.indicator.calendar === "business" ? "거래일별" : frequencies[item.indicator.frequency]}
                   </span>
                   <span className={`status ${item.freshness.toLowerCase()}`}>
                     <Term term={item.freshness}>{fresh[item.freshness] || item.freshness}</Term>
                   </span>
                 </div>
                 <h2><Term term={item.indicator.id}>{names[item.indicator.id] || item.indicator.name}</Term></h2>
-                <p className="metric-value">
-                  {item.latest?.value ?? "—"}
+                <p className="metric-value" data-unit={item.indicator.unit}>
+                  {item.latest?.value == null ? "—" : displayValue(item.latest.value, item.indicator.unit)}
                   {item.latest?.value !== null &&
-                    item.latest?.value !== undefined && <span>%</span>}
+                    item.latest?.value !== undefined && <span>{unitLabel(item.indicator.unit, item.indicator.currency)}</span>}
                 </p>
                 <div className="metric-bottom">
                   <span><Term term="관측일" /> {item.latest?.observation_date || "없음"}</span>
@@ -205,7 +207,7 @@ export default function Dashboard({ today }: { today: string }) {
           </div>
         )}
         <p className="scope-note">
-          서로 다른 주기의 지표입니다. 각 관측일과 품질 상태를 함께 확인하세요.
+          지표마다 단위와 관측 주기가 다릅니다. 각 관측일과 품질 상태를 함께 확인하세요.
         </p>
       </section>
       <section
@@ -216,9 +218,9 @@ export default function Dashboard({ today }: { today: string }) {
         <div className="section-heading compact">
           <div>
             <p className="eyebrow">MARKET EXPLORER</p>
-            <h2 id="explorer-title">금리의 흐름</h2>
+            <h2 id="explorer-title">시장의 흐름</h2>
           </div>
-          <span className="quiet">원본값 · %</span>
+          <span className="quiet">원본값{selected ? " · " + unitLabel(selected.unit, selected.currency) : ""}</span>
         </div>
         <div className="filters">
           <label>
@@ -333,7 +335,7 @@ export default function Dashboard({ today }: { today: string }) {
                 <p>
                   {last ? (
                     <>
-                      <strong>{last.value} %</strong>
+                      <strong>{displayValue(last.value!, data.indicator.unit)} {unitLabel(data.indicator.unit, data.indicator.currency)}</strong>
                       <span>
                         선택 구간 마지막 숫자 관측 · {last.observation_date}
                       </span>
@@ -352,10 +354,14 @@ export default function Dashboard({ today }: { today: string }) {
               rows={rows}
               frequency={data.indicator.frequency}
               title={names[code] || data.indicator.name}
+              unit={unitLabel(data.indicator.unit, data.indicator.currency)}
+              calendar={data.indicator.calendar}
             />
             <p className="chart-caption">
-              원본값을 표시합니다. 결측값과 관측일 사이의 빈 구간은 선으로
-              연결하지 않습니다.
+              원본값을 표시합니다. 결측과 누락 구간은 선을 끊고,
+              거래일 자료에서는 주말을 건너 이어 표시합니다.
+              {data.indicator.calendar === "business" && " 휴장일 포함 공백은 결측으로 확정하지 않습니다."}
+              {code === "GOLD_KRW" && " 국제 금 현물 환산가는 최초 수집일부터 기록하며, 국내 소매 판매가와 차이가 날 수 있습니다."}
             </p>
             <details className="data-table">
               <summary>
@@ -369,7 +375,7 @@ export default function Dashboard({ today }: { today: string }) {
                   <thead>
                     <tr>
                       <th><Term term="관측일" /></th>
-                      <th>금리 (%)</th>
+                      <th>값 ({unitLabel(data.indicator.unit, data.indicator.currency)})</th>
                       <th>품질</th>
                       <th>수집 시각 (<Term term="KST" />)</th>
                     </tr>
@@ -424,13 +430,23 @@ export default function Dashboard({ today }: { today: string }) {
             <div>
               <dt>주기 / 단위</dt>
               <dd>
-                {selected ? `${frequencies[selected.frequency]} / ${selected.unit === "percent" ? "퍼센트" : selected.unit}` : "조회 후 표시"}
+                {selected ? `${selected.calendar === "business" ? "거래일별" : frequencies[selected.frequency]} / ${unitLabel(selected.unit, selected.currency)}` : "조회 후 표시"}
               </dd>
             </div>
             <div>
               <dt>선택 구간 마지막 수집</dt>
               <dd>{last ? kst(last.retrieved_at) : "조회 후 표시"}</dd>
             </div>
+            {selected?.price_basis && <div>
+              <dt>가격 기준</dt>
+              <dd>{({ source_snapshot: "수집 시점 시세", daily_close: "일별 종가" } as Record<string, string>)[selected.price_basis] ?? selected.price_basis}</dd>
+            </div>}
+            {data && <div>
+              <dt>관측 구간 공백</dt>
+              <dd>{data.quality_summary.absent_period_count === null
+                ? "휴장일을 포함하므로 공백 수 미산정"
+                : `${data.quality_summary.absent_period_count}개 기간`}</dd>
+            </div>}
             <div>
               <dt>최초 발표 시각</dt>
               <dd>{last ? kst(last.release_at) : "제공되지 않음"}</dd>

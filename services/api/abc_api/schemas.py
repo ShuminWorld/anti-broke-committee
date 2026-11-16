@@ -23,6 +23,9 @@ class Indicator(BaseModel):
     available_start: str | None
     collection_start: str
     stale_after_days: int
+    calendar: Literal["calendar", "business"] = "calendar"
+    category: str = "rates"
+    price_basis: str | None = None
 
 
 class Indicators(BaseModel):
@@ -57,7 +60,7 @@ class QualitySummary(BaseModel):
     available_start: date | None
     available_end: date | None
     missing_value_count: int
-    absent_period_count: int
+    absent_period_count: int | None
     scope: str
 
 

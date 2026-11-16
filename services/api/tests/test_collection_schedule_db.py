@@ -31,6 +31,10 @@ def run_fixture(series):
         ("IRSTCI01JPM156N", 72),
         ("IR3TIB01CNM156N", 72),
         ("ECBDFR", 24),
+        ("DGS10", 24),
+        ("NASDAQCOM", 24),
+        ("KOSPI", 24),
+        ("GOLD_KRW", 24),
     ],
 )
 def test_periodic_catch_up_and_operator_rerun(series, hours):

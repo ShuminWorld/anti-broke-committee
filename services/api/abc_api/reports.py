@@ -13,12 +13,18 @@ from pydantic import BaseModel, ConfigDict, JsonValue
 
 from abc_api.catalog import CATALOG
 from abc_api.job_history import record_job_failures
-from abc_api.report_exports import export_csv, export_json, export_xlsx, report_rows
+from abc_api.report_exports import (
+    display_unit,
+    export_csv,
+    export_json,
+    export_xlsx,
+    report_rows,
+)
 from abc_api.risk_engine import evaluate_rules
 from abc_api.statistics_engine import ALLOWED_QUALITY, shift_month
 
 router = APIRouter(prefix="/api/v1/reports")
-ALGORITHM_VERSION = "m8-daily-v2"
+ALGORITHM_VERSION = "market-daily-v3"
 
 
 class ReportRequest(BaseModel):
@@ -98,6 +104,12 @@ def _overview(observations, as_of):
                 else shift_month(current_day, -1)
             )
             if (
+                indicator["frequency"] == "daily"
+                and indicator.get("calendar") == "business"
+            ):
+                while expected.weekday() >= 5:
+                    expected -= timedelta(days=1)
+            if (
                 previous["observation_date"] == expected.isoformat()
                 and previous["value"] is not None
             ):
@@ -111,6 +123,7 @@ def _overview(observations, as_of):
                 "previous": previous,
                 "quality": quality,
                 "change": change,
+                "change_unit": display_unit(indicator, difference=True),
                 "freshness": quality
                 if quality in {"MISSING", "INVALID", "STALE"}
                 else "CURRENT",
