@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Term from "../term";
 import { useEffect, useRef, useState } from "react";
 import { kst, names } from "../data";
 import { grades, qualities, type Grade } from "../risks/data";
@@ -99,7 +100,7 @@ export default function Reports() {
   return <main className="reports-page">
     <header className="masthead">
       <Link href="/" className="brand"><span>파산방지위원회<small>Anti-Broke Committee</small></span></Link>
-      <nav aria-label="주요 메뉴"><Link href="/">시장 개요</Link><Link href="/#explorer">지표 탐색</Link><Link href="/correlation">상관관계 분석</Link><Link href="/risks">위험 모니터</Link><Link href="/validation">역사적 검증</Link><Link href="/reports" aria-current="page">보고서</Link><Link href="/operations">운영</Link></nav>
+      <nav aria-label="주요 메뉴"><Link href="/">시장 개요</Link><Link href="/#explorer">지표 탐색</Link><Link href="/correlation">상관관계 분석</Link><Link href="/risks">위험 모니터</Link><Link href="/validation">역사적 검증</Link><Link href="/reports" aria-current="page">보고서</Link><Link href="/operations">운영</Link><Link href="/glossary">용어사전</Link></nav>
     </header>
     <section className="overview">
       <h1>보고서</h1>
@@ -109,7 +110,7 @@ export default function Reports() {
       {error && <p className="notice error" role="alert">{error}</p>}
     </section>
     {report && <section className="explorer report-result" aria-labelledby="report-title">
-      <div className="section-heading compact"><h2 id="report-title">보고서 #{report.report_id}</h2><span className="status">{report.validation_status}</span></div>
+      <div className="section-heading compact"><h2 id="report-title">보고서 #{report.report_id}</h2><span className="status"><Term term={report.validation_status}>{report.validation_status}</Term></span></div>
       <p className="quiet">기준 시각 {kst(report.as_of)} · {report.algorithm_version}</p>
       <div className="report-downloads" aria-label="보고서 다운로드">
         <a href={`/reports/${report.report_id}/poster.png`} download>공유용 포스터 PNG</a>
@@ -122,9 +123,9 @@ export default function Reports() {
         <span className="quiet">전체 {files.pngs.length}쪽 · PDF는 이미지 기반 문서입니다.</span>
       </div>}
       <div className="report-metrics">{report.snapshot.overview.items.map(item => <article key={item.indicator.id}>
-        <p className="quiet">{item.indicator.country} · {item.indicator.id}</p><h3>{names[item.indicator.id] ?? item.indicator.name}</h3>
+        <p className="quiet">{item.indicator.country} · {item.indicator.id}</p><h3><Term term={item.indicator.id}>{names[item.indicator.id] ?? item.indicator.name}</Term></h3>
         <strong>{item.latest?.value ?? "—"} {item.indicator.unit === "percent" ? "%" : item.indicator.unit}</strong>
-        <p>{item.latest?.observation_date ?? "관측값 없음"} · {qualities[item.quality] ?? item.quality}</p>
+        <p>{item.latest?.observation_date ?? "관측값 없음"} · <Term term={item.quality}>{qualities[item.quality] ?? item.quality}</Term></p>
         <p>직전 관측 대비 {item.change === null ? "산출 불가" : item.change + (item.indicator.unit === "percent" ? "%p" : "")}</p>
         <a href={item.indicator.source_url} target="_blank" rel="noreferrer">원천 자료 ↗</a>
       </article>)}</div>

@@ -1,0 +1,39 @@
+.dictionary { padding-bottom: 36px; }
+.dictionary-intro { padding: 44px 0 20px; }
+.dictionary h1 { margin: 0 0 12px; font: 42px var(--paper-serif); }
+.dictionary-intro > p { color: var(--chart-label); line-height: 1.7; }
+.dictionary-intro > label { display: block; margin: 28px 0 9px; font-size: 13px; }
+.dictionary-search { display: flex; gap: 12px; max-width: 680px; }
+.dictionary-search input { min-width: 0; flex: 1; border: 1px solid #b8ad9b; padding: 12px 14px; background: #fffdf7; color: inherit; border-radius: 0; }
+.dictionary button { border: 1px solid #b8ad9b; background: transparent; color: inherit; padding: 9px 14px; }
+.dictionary-categories { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.dictionary-categories button { font-size: 12px; }
+.dictionary-categories button[aria-pressed="true"] { color: #fffdf7; background: #7c3828; border-color: #7c3828; }
+.dictionary-count { font-size: 12px; }
+.dictionary-entry { border-top: 1px solid #b8ad9b; padding: 26px 0 30px; scroll-margin-top: 22px; overflow-wrap: anywhere; }
+.dictionary-entry:target { border-top: 3px solid var(--chart-line); }
+.dictionary-entry:focus { outline-offset: 6px; }
+.dictionary-entry-title { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; }
+.dictionary-entry h2 { margin: 0; font: 27px var(--paper-serif); }
+.dictionary-entry h2 a { text-decoration: none; }
+.dictionary-entry h2 a:hover { text-decoration: underline; }
+.dictionary-entry-title > span, .dictionary-aliases { font-size: 12px; color: var(--chart-label); }
+.dictionary-entry-title > span { flex-shrink: 0; }
+.dictionary-aliases { margin: 8px 0 0; }
+.dictionary-definition { max-width: 850px; font-size: 16px; line-height: 1.9; }
+.dictionary-entry dl { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 20px 0; max-width: 1000px; }
+.dictionary-entry dt { color: #7c3828; font-size: 12px; font-weight: 600; margin-bottom: 7px; }
+.dictionary-entry dd { margin: 0; line-height: 1.85; font-size: 14px; }
+.dictionary-sources { font-size: 12px; color: var(--chart-label); line-height: 1.8; }
+.dictionary-empty { padding: 35px 0; border-top: 1px solid #b8ad9b; line-height: 1.8; }
+@media (max-width: 600px) {
+  .dictionary-intro { padding-top: 30px; }
+  .dictionary h1 { font-size: 34px; }
+  .dictionary-entry h2 { font-size: 23px; }
+  .dictionary-entry dl { grid-template-columns: 1fr; gap: 16px; }
+  .dictionary-definition { font-size: 15px; }
+  .dictionary-search { gap: 8px; }
+  .dictionary-search input { font-size: 16px; padding: 11px; }
+  .dictionary-search button { padding: 9px; }
+  .dictionary footer { gap: 18px; flex-wrap: wrap; }
+}

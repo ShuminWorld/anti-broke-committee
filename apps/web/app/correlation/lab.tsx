@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Term from "../term";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { names, type Indicator } from "../data";
 import AnalysisPlot from "./plots";
@@ -151,7 +152,7 @@ export default function CorrelationLab({ today }: { today: string }) {
           </Link>
           <Link href="/risks">위험 모니터</Link>
           <Link href="/validation">역사적 검증</Link>
-          <Link href="/reports">보고서</Link><Link href="/operations">운영</Link>
+          <Link href="/reports">보고서</Link><Link href="/operations">운영</Link><Link href="/glossary">용어사전</Link>
         </nav>
       </header>
       <section className="lab-intro" aria-labelledby="lab-title">
@@ -217,7 +218,7 @@ export default function CorrelationLab({ today }: { today: string }) {
             />
           </label>
           <label>
-            데이터 결합
+            <Term term={parameters.mode}>데이터 결합</Term>
             <select
               aria-label="데이터 결합"
               value={parameters.mode}
@@ -230,7 +231,7 @@ export default function CorrelationLab({ today }: { today: string }) {
             </select>
           </label>
           <label>
-            값의 변환
+            <Term term={parameters.transform}>값의 변환</Term>
             <select
               aria-label="값의 변환"
               value={parameters.transform}
@@ -249,7 +250,7 @@ export default function CorrelationLab({ today }: { today: string }) {
             </select>
           </label>
           <label>
-            이동 창 (개월)
+            <Term term="이동 창">이동 창 (개월)</Term>
             <input
               aria-label="이동 창 (개월)"
               type="number"
@@ -262,7 +263,7 @@ export default function CorrelationLab({ today }: { today: string }) {
             />
           </label>
           <label>
-            시차 범위 (±개월)
+            <Term term="시차">시차 범위 (±개월)</Term>
             <input
               aria-label="시차 범위 (±개월)"
               type="number"
@@ -348,15 +349,15 @@ export default function CorrelationLab({ today }: { today: string }) {
           )}
           <dl className="lab-metrics">
             <div>
-              <dt>Pearson</dt>
+              <dt><Term term="Pearson" /></dt>
               <dd>{coefficient(result.pearson)}</dd>
             </div>
             <div>
-              <dt>Spearman</dt>
+              <dt><Term term="Spearman" /></dt>
               <dd>{coefficient(result.spearman)}</dd>
             </div>
             <div>
-              <dt>관측 쌍</dt>
+              <dt><Term term="관측 쌍" /></dt>
               <dd>
                 {result.sample_count}
                 <small>독립 표본 수로 해석하지 않습니다.</small>
@@ -457,10 +458,10 @@ export default function CorrelationLab({ today }: { today: string }) {
                 </caption>
                 <thead>
                   <tr>
-                    <th>시차 (개월)</th>
+                    <th><Term term="시차">시차 (개월)</Term></th>
                     <th>관측 쌍</th>
-                    <th>Pearson</th>
-                    <th>Spearman</th>
+                    <th><Term term="Pearson" /></th>
+                    <th><Term term="Spearman" /></th>
                     <th>상태</th>
                   </tr>
                 </thead>
@@ -497,8 +498,8 @@ export default function CorrelationLab({ today }: { today: string }) {
                     <tr>
                       <th>관측 월</th>
                       <th>관측 쌍</th>
-                      <th>Pearson</th>
-                      <th>Spearman</th>
+                      <th><Term term="Pearson" /></th>
+                      <th><Term term="Spearman" /></th>
                       <th>상태</th>
                     </tr>
                   </thead>

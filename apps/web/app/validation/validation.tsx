@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Term from "../term";
 import { useEffect, useRef, useState } from "react";
 import { kst } from "../data";
 import { modes, periodError, rules, type Backtest, type Parameters, type Summary } from "./data";
@@ -79,11 +80,11 @@ export default function Validation({ today, lastMonthEnd }: { today: string; las
     <header className="masthead">
       <Link href="/" className="brand"><span>파산방지위원회<small>Anti-Broke Committee</small></span></Link>
       <nav aria-label="주요 메뉴"><Link href="/">시장 개요</Link><Link href="/#explorer">지표 탐색</Link>
-        <Link href="/correlation">상관관계 분석</Link><Link href="/risks">위험 모니터</Link><Link href="/validation" aria-current="page">역사적 검증</Link><Link href="/reports">보고서</Link><Link href="/operations">운영</Link></nav>
+        <Link href="/correlation">상관관계 분석</Link><Link href="/risks">위험 모니터</Link><Link href="/validation" aria-current="page">역사적 검증</Link><Link href="/reports">보고서</Link><Link href="/operations">운영</Link><Link href="/glossary">용어사전</Link></nav>
     </header>
     <section className="overview" aria-labelledby="validation-title">
       <h1 id="validation-title">역사적 검증</h1>
-      <p className="intro">월말의 위험 신호가 이후 한국 콜금리 상승을 얼마나 앞서 포착했는지 확인합니다.</p>
+      <p className="intro">월말의 위험 신호가 이후 <Term term="IRSTCI01KRM156N">한국 콜금리</Term> 상승을 얼마나 앞서 포착했는지 확인합니다.</p>
       <form onSubmit={event => { event.preventDefault(); if (!validation && !busy) void loadRun(); }}>
         <div className="filters validation-filters">
           <label>위험 규칙<select value={params.rule_id} onChange={e => setParams({ ...params, rule_id: e.target.value })}>{Object.entries(rules).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
@@ -95,7 +96,7 @@ export default function Validation({ today, lastMonthEnd }: { today: string; las
           <button disabled={!!validation || busy}>백테스트 실행</button></div>
       </form>
       <details className="validation-method" open><summary>사건과 평가 기준</summary>
-        <p>한국 콜금리가 전월보다 0.25%p 이상 오른 첫 달을 사건으로 정의합니다. 한 번의 연속 상승 기간은 한 사건으로 세고, 경고·심각 등급으로 진입한 신호를 다음 3개월의 사건과 한 번씩 짝짓습니다.</p>
+        <p>한국 콜금리가 전월보다 <Term term="%p">0.25%p</Term> 이상 오른 첫 달을 사건으로 정의합니다. 한 번의 연속 상승 기간은 한 사건으로 세고, 경고·심각 등급으로 진입한 신호를 다음 3개월의 사건과 한 번씩 짝짓습니다.</p>
         <p>기간을 학습·검증·테스트 순으로 나눕니다. 각 구간 안에서 3개월 결과를 관측할 수 있고 필요한 자료가 있는 월만 평가합니다. 비교 기준은 매 분기의 첫 달에 경보를 내는 방식입니다.</p>
       </details>
       {busy && <p className="quiet" role="status">실행 결과를 불러오는 중입니다.</p>}

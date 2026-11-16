@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Term from "../term";
 import { useEffect, useRef, useState } from "react";
 import { kst } from "../data";
 import { actions, grades, qualities, reasons, type Evaluation, type Report } from "./data";
@@ -16,9 +17,9 @@ function Rule({ rule }: { rule: Evaluation }) {
         <h3>{rule.label}</h3>
       </div>
       <div className="risk-verdict">
-        <strong data-grade={rule.status}>{grades[rule.status]} <small>{rule.status}</small></strong>
+        <strong data-grade={rule.status}><Term term={rule.status}>{grades[rule.status]} <small>{rule.status}</small></Term></strong>
         <p>{reasons[rule.reason] ?? rule.reason}</p>
-        <span className="quiet">입력 품질 · {qualities[rule.quality] ?? rule.quality} ({rule.quality})</span>
+        <span className="quiet">입력 품질 · <Term term={rule.quality}>{qualities[rule.quality] ?? rule.quality} ({rule.quality})</Term></span>
         <details>
           <summary>판정 근거 보기</summary>
           {evidence.thresholds && <p>연속 {evidence.persistence}회 적용 · 관찰 ≥ {evidence.thresholds.WATCH}% · 경고 ≥ {evidence.thresholds.WARNING}% · 심각 ≥ {evidence.thresholds.CRITICAL}%</p>}
@@ -74,13 +75,13 @@ export default function RiskMonitor() {
           <Link href="/">시장 개요</Link><Link href="/#explorer">지표 탐색</Link>
           <Link href="/correlation">상관관계 분석</Link><Link href="/risks" aria-current="page">위험 모니터</Link>
           <Link href="/validation">역사적 검증</Link>
-          <Link href="/reports">보고서</Link><Link href="/operations">운영</Link>
+          <Link href="/reports">보고서</Link><Link href="/operations">운영</Link><Link href="/glossary">용어사전</Link>
         </nav>
       </header>
       <section className="overview risk-head" aria-labelledby="risk-title">
         <h1 id="risk-title">위험 모니터</h1>
         <p className="intro">미국과 한국의 금리 조건을 평가하고 신호의 발생부터 해제까지 추적합니다.</p>
-        <p className="risk-policy"><strong>실험 규칙 · EXPERIMENTAL</strong> 운영 알림에는 별도의 검증과 승인이 필요합니다. <Link href="/validation">과거 신호 검증하기</Link></p>
+        <p className="risk-policy"><strong><Term term="EXPERIMENTAL">실험 규칙 · EXPERIMENTAL</Term></strong> 운영 알림에는 별도의 검증과 승인이 필요합니다. <Link href="/validation">과거 신호 검증하기</Link></p>
         <div className="risk-toolbar">
           <span className="quiet">최근 평가 · {report?.evaluated_at ? kst(report.evaluated_at) : "—"}</span>
           <button disabled={pending !== null} onClick={() => refresh(true)}>{pending === "evaluate" ? "평가 중…" : "현재 데이터 평가"}</button>

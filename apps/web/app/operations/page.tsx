@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Term from "../term";
 import { kst, names } from "../data";
 import { jobNames, loadOperations, states } from "./data";
 import "./operations.css";
@@ -20,7 +21,7 @@ export default async function OperationsPage() {
       <Link href="/" className="brand"><span>파산방지위원회<small>Anti-Broke Committee</small></span></Link>
       <nav aria-label="주요 메뉴"><Link href="/">시장 개요</Link><Link href="/#explorer">지표 탐색</Link>
         <Link href="/correlation">상관관계 분석</Link><Link href="/risks">위험 모니터</Link>
-        <Link href="/validation">역사적 검증</Link><Link href="/reports">보고서</Link><Link href="/operations" aria-current="page">운영</Link></nav>
+        <Link href="/validation">역사적 검증</Link><Link href="/reports">보고서</Link><Link href="/operations" aria-current="page">운영</Link><Link href="/glossary">용어사전</Link></nav>
     </header>
     <section className="overview ops-title">
       <div><h1>운영 현황</h1>
@@ -32,7 +33,7 @@ export default async function OperationsPage() {
       <section className="ops-group">
         <h2>데이터 지연</h2>
         <div className="ops-metrics">{data.indicators.map(item => <article key={item.id}>
-          <div className="ops-pair"><h3>{names[item.id] ?? item.id}</h3><State value={item.freshness} /></div>
+          <div className="ops-pair"><h3><Term term={item.id}>{names[item.id] ?? item.id}</Term></h3><State value={item.freshness} /></div>
           <p className="ops-number">{item.lag_days === null ? "—" : <>{item.lag_days}<small>일 경과</small></>}</p>
           <p className="ops-muted">최근 관측일 {item.observation_date ?? "없음"} · 지연 기준 {item.stale_after_days}일</p>
         </article>)}</div>
@@ -48,7 +49,7 @@ export default async function OperationsPage() {
           </table></div> : <p>작업 기록이 없습니다.</p>}
       </section>
       <section className="ops-group">
-        <div className="ops-pair"><h2>데이터베이스 백업</h2><State value={data.backup.status} /></div>
+        <div className="ops-pair"><h2><Term term="백업">데이터베이스 백업</Term></h2><State value={data.backup.status} /></div>
         <dl className="ops-backup">
           <div><dt>마지막 성공</dt><dd><Time value={data.backup.last_success_at} /></dd></div>
           <div><dt>마지막 실패</dt><dd><Time value={data.backup.last_failure_at} /></dd></div>

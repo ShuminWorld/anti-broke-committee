@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Chart from "./chart";
+import Term from "./term";
 import {
   countries,
   frequencies,
@@ -133,7 +134,7 @@ export default function Dashboard({ today }: { today: string }) {
           <Link href="/correlation">상관관계 분석</Link>
           <Link href="/risks">위험 모니터</Link>
           <Link href="/validation">역사적 검증</Link>
-          <Link href="/reports">보고서</Link><Link href="/operations">운영</Link>
+          <Link href="/reports">보고서</Link><Link href="/operations">운영</Link><Link href="/glossary">용어사전</Link>
         </nav>
       </header>
       <section
@@ -173,21 +174,21 @@ export default function Dashboard({ today }: { today: string }) {
                     {frequencies[item.indicator.frequency]}
                   </span>
                   <span className={`status ${item.freshness.toLowerCase()}`}>
-                    {fresh[item.freshness] || item.freshness}
+                    <Term term={item.freshness}>{fresh[item.freshness] || item.freshness}</Term>
                   </span>
                 </div>
-                <h2>{names[item.indicator.id] || item.indicator.name}</h2>
+                <h2><Term term={item.indicator.id}>{names[item.indicator.id] || item.indicator.name}</Term></h2>
                 <p className="metric-value">
                   {item.latest?.value ?? "—"}
                   {item.latest?.value !== null &&
                     item.latest?.value !== undefined && <span>%</span>}
                 </p>
                 <div className="metric-bottom">
-                  <span>관측일 {item.latest?.observation_date || "없음"}</span>
+                  <span><Term term="관측일" /> {item.latest?.observation_date || "없음"}</span>
                   <span>
-                    {item.latest?.quality === "PROVISIONAL"
+                    <Term term={item.latest?.quality || "MISSING"}>{item.latest?.quality === "PROVISIONAL"
                       ? "잠정 데이터"
-                      : item.latest?.quality || "미수집"}
+                      : item.latest?.quality || "미수집"}</Term>
                   </span>
                 </div>
                 <p className="metric-source">
@@ -328,7 +329,7 @@ export default function Dashboard({ today }: { today: string }) {
           <>
             <div className="chart-heading">
               <div>
-                <h3>{names[code] || data.indicator.name}</h3>
+                <h3><Term term={code}>{names[code] || data.indicator.name}</Term></h3>
                 <p>
                   {last ? (
                     <>
@@ -343,7 +344,7 @@ export default function Dashboard({ today }: { today: string }) {
                 </p>
               </div>
               <span className={`status ${data.freshness.toLowerCase()}`}>
-                {fresh[data.freshness] || data.freshness}
+                <Term term={data.freshness}>{fresh[data.freshness] || data.freshness}</Term>
               </span>
             </div>
             <Chart
@@ -367,10 +368,10 @@ export default function Dashboard({ today }: { today: string }) {
                   </caption>
                   <thead>
                     <tr>
-                      <th>관측일</th>
+                      <th><Term term="관측일" /></th>
                       <th>금리 (%)</th>
                       <th>품질</th>
-                      <th>수집 시각 (KST)</th>
+                      <th>수집 시각 (<Term term="KST" />)</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -378,7 +379,7 @@ export default function Dashboard({ today }: { today: string }) {
                       <tr key={row.observation_date}>
                         <td>{row.observation_date}</td>
                         <td>{row.value ?? "결측"}</td>
-                        <td>{row.quality}</td>
+                        <td><Term term={row.quality} /></td>
                         <td>{kst(row.retrieved_at)}</td>
                       </tr>
                     ))}
@@ -435,17 +436,17 @@ export default function Dashboard({ today }: { today: string }) {
               <dd>{last ? kst(last.release_at) : "제공되지 않음"}</dd>
             </div>
             <div>
-              <dt>이용가능 시각</dt>
+              <dt><Term term="이용가능 시각" /></dt>
               <dd>{last ? kst(last.available_at) : "조회 후 표시"}</dd>
             </div>
             <div>
-              <dt>과거 시점 재현</dt>
+              <dt><Term term="과거 시점 재현" /></dt>
               <dd>미검증 · 최신 수정본 기반</dd>
             </div>
           </dl>
         </div>
         <p className="quality-note">
-          PROVISIONAL은 잠정 품질 상태입니다. 출처의 숫자 대조와 과거 시점 재현
+          <Term term="PROVISIONAL" />은 잠정 품질 상태입니다. 출처의 숫자 대조와 과거 시점 재현
           검증은 별도로 확인해야 합니다.
         </p>
       </section>

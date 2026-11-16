@@ -1,4 +1,5 @@
 import { kst } from "../data";
+import Term from "../term";
 import { modes, percent, rules, segments, type Backtest, type Metrics, type Split } from "./data";
 
 function ScoreRow({ title, scores }: { title: string; scores: Metrics }) {
@@ -20,7 +21,7 @@ function Segment({ item }: { item: Split }) {
     </header>
     <p>전체 {item.months}개월 · 평가 가능 {item.eligible_months}개월 · 판정 불가 {item.unknown_months}개월 · 관측 기간 부족 {item.censored_months}개월</p>
     <div className="table-scroll" role="region" aria-label={segments[item.name] + " 구간 성능 지표"} tabIndex={0}>
-      <table><thead><tr>{["예측 방식", "정밀도", "재현율", "오경보율", "평균 선행 기간", "경보", "사건", "적중", "미적중 경보", "누락 사건", "무사건 월 중 오경보"].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+      <table><thead><tr>{["예측 방식", "정밀도", "재현율", "오경보율", "평균 선행 기간", "경보", "사건", "적중", "미적중 경보", "누락 사건", "무사건 월 중 오경보"].map(label => <th key={label} scope="col"><Term term={label}>{label}</Term></th>)}</tr></thead>
         <tbody><ScoreRow title="선택한 규칙" scores={item.metrics} /><ScoreRow title="분기 첫 달 경보" scores={item.baseline} /></tbody>
       </table>
     </div>
@@ -45,7 +46,7 @@ export default function Results({ run }: { run: Backtest }) {
     <p className="quiet">{kst(run.created_at)} · 규칙 v{rule?.version} · {run.algorithm_version} · 입력 수정본 {result.input_revision_ids.length}건</p>
     <p>저장된 사건 기준 · 한국 콜금리 전월 대비 {result.definition.target_change_pp}%p 이상 상승 시작 · 예측 기간 {result.definition.horizon_months}개월</p>
     <div className="validation-note">
-      <strong>실험 규칙 · EXPERIMENTAL</strong>　당시 입력 자료 재현 {result.point_in_time_verified ? "검증됨" : "미검증"}. 사건 판정에는 현재 저장된 수정본을 사용하며 잠정치가 포함될 수 있습니다.
+      <strong><Term term="EXPERIMENTAL">실험 규칙 · EXPERIMENTAL</Term></strong>　당시 입력 자료 재현 {result.point_in_time_verified ? "검증됨" : "미검증"}. 사건 판정에는 현재 저장된 수정본을 사용하며 잠정치가 포함될 수 있습니다.
       {result.status === "UNKNOWN" && <p>평가 구간에서 신호와 이후 사건을 함께 판정할 수 있는 표본이 부족합니다. 아래에서 구간별 제외 월을 확인하세요.</p>}
     </div>
     {result.splits.map(split => <Segment item={split} key={split.name} />)}

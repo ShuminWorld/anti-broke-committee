@@ -1,0 +1,46 @@
+.term-trigger {
+  display: inline;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px dotted currentColor;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  text-transform: inherit;
+  cursor: help;
+}
+
+.term-tooltip {
+  position: fixed;
+  z-index: 1000;
+  display: block;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 15px 17px;
+  border: 1px solid #c8bba8;
+  border-radius: 5px;
+  background: #fffdf7;
+  color: #302e2a;
+  box-shadow: 0 5px 22px rgb(48 46 42 / 16%);
+  font-family: "DM Sans", "Noto Sans KR", system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.75;
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+
+.term-tooltip .term-details {
+  display: block;
+  width: fit-content;
+  margin-top: 10px;
+  color: #923e29;
+  font-size: 13px;
+  font-weight: 600;
+}
